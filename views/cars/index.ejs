@@ -1,0 +1,171 @@
+<% layout('layouts/main') %>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="mb-4">
+        <i class="fas fa-car me-2"></i>Available Cars
+      </h1>
+      
+      <!-- Advanced Search Form (Same as /search) -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-4">Search & Filter Options</h5>
+          <form action="/search" method="GET">
+            <div class="row g-3">
+              <!-- Text Search -->
+              <div class="col-md-6">
+                <label class="form-label">AI-Powered Search</label>
+                <input type="text" class="form-control" name="q" 
+                       placeholder="Try: 'luxury vehicle', 'affordable family car', 'sporty sedan'..." 
+                       value="<%= filters && filters.q ? filters.q : '' %>">
+                <small class="text-muted">Advanced AI understands meaning, not just keywords</small>
+              </div>
+              
+              <!-- Location -->
+              <div class="col-md-6">
+                <label class="form-label">Pickup Location</label>
+                <select class="form-control" name="location">
+                  <option value="">All Locations</option>
+                  <option value="Manama" <%= (filters && filters.location === 'Manama') ? 'selected' : '' %>>Manama</option>
+                  <option value="Riffa" <%= (filters && filters.location === 'Riffa') ? 'selected' : '' %>>Riffa</option>
+                  <option value="Muharraq" <%= (filters && filters.location === 'Muharraq') ? 'selected' : '' %>>Muharraq</option>
+                  <option value="Isa Town" <%= (filters && filters.location === 'Isa Town') ? 'selected' : '' %>>Isa Town</option>
+                  <option value="Sitra" <%= (filters && filters.location === 'Sitra') ? 'selected' : '' %>>Sitra</option>
+                  <option value="Hamad Town" <%= (filters && filters.location === 'Hamad Town') ? 'selected' : '' %>>Hamad Town</option>
+                  <option value="Zinj" <%= (filters && filters.location === 'Zinj') ? 'selected' : '' %>>Zinj</option>
+                </select>
+              </div>
+              
+              <!-- Dates -->
+              <div class="col-md-3">
+                <label class="form-label">Pickup Date</label>
+                <input type="date" class="form-control" name="startDate" 
+                       value="<%= filters && filters.startDate ? filters.startDate : '' %>">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Return Date</label>
+                <input type="date" class="form-control" name="endDate" 
+                       value="<%= filters && filters.endDate ? filters.endDate : '' %>">
+              </div>
+              
+              <!-- Category -->
+              <div class="col-md-6">
+                <label class="form-label">Category</label>
+                <select class="form-control" name="category">
+                  <option value="all">All Categories</option>
+                  <option value="Economy" <%= (filters && filters.category === 'Economy') ? 'selected' : '' %>>Economy</option>
+                  <option value="Compact" <%= (filters && filters.category === 'Compact') ? 'selected' : '' %>>Compact</option>
+                  <option value="Mid-size" <%= (filters && filters.category === 'Mid-size') ? 'selected' : '' %>>Mid-size</option>
+                  <option value="Full-size" <%= (filters && filters.category === 'Full-size') ? 'selected' : '' %>>Full-size</option>
+                  <option value="Premium" <%= (filters && filters.category === 'Premium') ? 'selected' : '' %>>Premium</option>
+                  <option value="Luxury" <%= (filters && filters.category === 'Luxury') ? 'selected' : '' %>>Luxury</option>
+                  <option value="SUV" <%= (filters && filters.category === 'SUV') ? 'selected' : '' %>>SUV</option>
+                  <option value="Van" <%= (filters && filters.category === 'Van') ? 'selected' : '' %>>Van</option>
+                </select>
+              </div>
+              
+              <!-- Price Range -->
+              <div class="col-md-3">
+                <label class="form-label">Min Price (BHD/day)</label>
+                <input type="number" class="form-control" name="minPrice" 
+                       placeholder="Min" value="<%= filters && filters.minPrice ? filters.minPrice : '' %>">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Max Price (BHD/day)</label>
+                <input type="number" class="form-control" name="maxPrice" 
+                       placeholder="Max" value="<%= filters && filters.maxPrice ? filters.maxPrice : '' %>">
+              </div>
+              
+              <!-- Submit Buttons -->
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2">
+                  <i class="fas fa-search me-1"></i>Search
+                </button>
+                <a href="/search" class="btn btn-outline-secondary">
+                  <i class="fas fa-redo me-1"></i>Clear Filters
+                </a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Results Count -->
+      <% if (cars && cars.length > 0) { %>
+        <p class="text-muted mb-3">Showing <%= cars.length %> car<%= cars.length !== 1 ? 's' : '' %></p>
+      <% } %>
+      
+      <!-- Cars Grid -->
+      <div class="row">
+        <% if (cars && cars.length > 0) { %>
+          <% cars.forEach(car => { %>
+            <div class="col-lg-4 col-md-6 mb-4">
+              <div class="card h-100 shadow-sm">
+                <div class="position-relative">
+                  <img src="<%= car.images && car.images[0] ? car.images[0] : '/images/placeholder-car.svg' %>" 
+                       class="card-img-top" alt="<%= car.displayName || (car.year + ' ' + car.make + ' ' + car.model) %>" style="height: 250px; object-fit: cover;">
+                  <% if (car.images && car.images.length > 1) { %>
+                    <div class="position-absolute top-0 end-0 m-2">
+                      <span class="badge bg-dark bg-opacity-75">
+                        <i class="fas fa-images me-1"></i><%= car.images.length %> Photos
+                      </span>
+                    </div>
+                  <% } %>
+                </div>
+                <div class="card-body">
+                  <h5 class="card-title"><%= car.displayName || (car.year + ' ' + car.make + ' ' + car.model) %></h5>
+                  <p class="text-muted mb-2">
+                    <span class="badge bg-secondary"><%= car.category %></span>
+                  </p>
+                  <div class="car-specs mb-3">
+                    <small class="text-muted">
+                      <i class="fas fa-users me-1"></i><%= car.seats %> seats •
+                      <i class="fas fa-door-closed me-1"></i><%= car.doors %> doors •
+                      <i class="fas fa-cog me-1"></i><%= car.transmission %>
+                    </small>
+                  </div>
+                  <div class="car-specs mb-3">
+                    <small class="text-muted">
+                      <i class="fas fa-gas-pump me-1"></i><%= car.fuelType %> •
+                      <i class="fas fa-map-marker-alt me-1"></i><%= car.location %>
+                    </small>
+                  </div>
+                  <% if (car.features && car.features.length > 0) { %>
+                    <div class="mb-3">
+                      <% car.features.slice(0, 3).forEach(feature => { %>
+                        <span class="badge bg-light text-dark me-1"><%= feature %></span>
+                      <% }) %>
+                    </div>
+                  <% } %>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <h4 class="text-primary mb-0">BHD <%= car.pricePerDay %></h4>
+                      <small class="text-muted">per day</small>
+                    </div>
+                    <a href="/cars/<%= car._id %>" class="btn btn-outline-primary">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <div class="col-12">
+            <div class="text-center py-5">
+              <i class="fas fa-car fa-4x text-muted mb-3"></i>
+              <h3>No Cars Available</h3>
+              <% if (hasFilters) { %>
+                <p class="text-muted mb-3">No cars match your current filters. Try adjusting your search criteria.</p>
+                <a href="/cars" class="btn btn-primary">Clear Filters & View All Cars</a>
+              <% } else { %>
+                <p class="text-muted">No cars available at the moment. Please check back later.</p>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

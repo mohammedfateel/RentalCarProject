@@ -1,0 +1,177 @@
+<% layout('layouts/main') %>
+
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <h1 class="display-4 fw-bold mb-4">Find Your Perfect Rental Car</h1>
+        <p class="lead mb-4">Choose from our wide selection of quality vehicles for your next journey. Easy booking, competitive prices, and excellent service.</p>
+        <a href="/cars" class="btn btn-light btn-lg">
+          <i class="fas fa-car me-2"></i>Browse Cars
+        </a>
+      </div>
+      <div class="col-lg-6">
+        <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&h=400&fit=crop" alt="Rental Car" class="img-fluid rounded shadow">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Search Section -->
+<section class="search-section py-5 bg-light">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="card shadow">
+          <div class="card-body">
+            <h3 class="card-title text-center mb-4">Quick Search</h3>
+            <form action="/search" method="GET" class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Search Keywords</label>
+                <input type="text" class="form-control" name="q" placeholder="Search by make, model, features...">
+                <small class="text-muted">e.g., "Toyota", "SUV", "Luxury"</small>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Pickup Location</label>
+                <select class="form-control" name="location">
+                  <option value="">All Locations</option>
+                  <option value="Manama">Manama</option>
+                  <option value="Riffa">Riffa</option>
+                  <option value="Muharraq">Muharraq</option>
+                  <option value="Isa Town">Isa Town</option>
+                  <option value="Sitra">Sitra</option>
+                  <option value="Hamad Town">Hamad Town</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Category</label>
+                <select class="form-control" name="category">
+                  <option value="all">All Categories</option>
+                  <option value="Economy">Economy</option>
+                  <option value="Compact">Compact</option>
+                  <option value="Mid-size">Mid-size</option>
+                  <option value="Full-size">Full-size</option>
+                  <option value="Premium">Premium</option>
+                  <option value="Luxury">Luxury</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Van">Van</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Pickup Date</label>
+                <input type="date" class="form-control" name="startDate">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Return Date</label>
+                <input type="date" class="form-control" name="endDate">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Transmission</label>
+                <select class="form-control" name="transmission">
+                  <option value="all">All Types</option>
+                  <option value="Automatic">Automatic</option>
+                  <option value="Manual">Manual</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Fuel Type</label>
+                <select class="form-control" name="fuelType">
+                  <option value="all">All Types</option>
+                  <option value="Petrol">Petrol</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Electric">Electric</option>
+                  <option value="Hybrid">Hybrid</option>
+                </select>
+              </div>
+              <div class="col-12 text-center">
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="fas fa-search me-2"></i>Search Cars
+                </button>
+                <a href="/search" class="btn btn-outline-secondary btn-lg ms-2">
+                  <i class="fas fa-sliders-h me-2"></i>Advanced Search
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Cars Section -->
+<section class="featured-cars py-5">
+  <div class="container">
+    <h2 class="text-center mb-5">Featured Cars</h2>
+    <div class="row">
+      <% if (featuredCars && featuredCars.length > 0) { %>
+        <% featuredCars.forEach(car => { %>
+          <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+              <img src="<%= car.images && car.images[0] ? car.images[0] : '/images/placeholder-car.svg' %>" 
+                   class="card-img-top" alt="<%= car.displayName %>" style="height: 200px; object-fit: cover;">
+              <div class="card-body">
+                <h5 class="card-title"><%= car.displayName %></h5>
+                <p class="text-muted mb-2">
+                  <i class="fas fa-users me-1"></i><%= car.seats %> seats •
+                  <i class="fas fa-cog me-1"></i><%= car.transmission %> •
+                  <i class="fas fa-gas-pump me-1"></i><%= car.fuelType %>
+                </p>
+                <p class="card-text"><%= car.description ? car.description.substring(0, 100) + '...' : 'Great car for your journey' %></p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="h5 text-primary mb-0">BHD <%= car.pricePerDay %>/day</span>
+                  <a href="/cars/<%= car._id %>" class="btn btn-outline-primary">View Details</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="col-12 text-center">
+          <p class="lead">No cars available at the moment. Please check back later.</p>
+        </div>
+      <% } %>
+    </div>
+    
+    <div class="text-center mt-4">
+      <a href="/cars" class="btn btn-primary btn-lg">View All Cars</a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-5">Why Choose Us?</h2>
+    <div class="row">
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="text-center">
+          <div class="feature-icon mb-3">
+            <i class="fas fa-shield-alt fa-3x text-primary"></i>
+          </div>
+          <h4>Insured Vehicles</h4>
+          <p>All our vehicles come with comprehensive insurance coverage for your peace of mind.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="text-center">
+          <div class="feature-icon mb-3">
+            <i class="fas fa-clock fa-3x text-primary"></i>
+          </div>
+          <h4>24/7 Support</h4>
+          <p>Our customer support team is available around the clock to assist you.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="text-center">
+          <div class="feature-icon mb-3">
+            <i class="fas fa-coins fa-3x text-primary"></i>
+          </div>
+          <h4>Best Prices</h4>
+          <p>Competitive pricing with no hidden fees. What you see is what you pay.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

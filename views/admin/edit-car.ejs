@@ -1,0 +1,338 @@
+<% layout('layouts/main') %>
+
+<style>
+  .form-section {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .form-section h5 {
+    color: #495057;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .form-control, .form-select {
+    border: 2px solid #ced4da;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+</style>
+
+<div class="container my-5">
+  <h1 class="mb-4"><i class="fas fa-edit me-2"></i>Edit Car</h1>
+
+  <form action="/admin/cars/<%= car._id %>?_method=PUT" method="POST" enctype="multipart/form-data" id="editCarForm">
+    <!-- Basic Information -->
+    <div class="form-section">
+      <h5><i class="fas fa-info-circle me-2"></i>Basic Information</h5>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="make" class="form-label fw-bold">Make *</label>
+          <input type="text" class="form-control" id="make" name="make" 
+                 value="<%= car.make %>" placeholder="e.g., Toyota, Honda, Ford" required>
+        </div>
+        
+        <div class="col-md-6 mb-3">
+          <label for="model" class="form-label fw-bold">Model *</label>
+          <input type="text" class="form-control" id="model" name="model" 
+                 value="<%= car.model %>" placeholder="e.g., Camry, Accord, Mustang" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="year" class="form-label fw-bold">Year *</label>
+          <input type="number" class="form-control" id="year" name="year" 
+                 value="<%= car.year %>" min="2000" max="<%= new Date().getFullYear() + 1 %>" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="category" class="form-label fw-bold">Category *</label>
+          <select class="form-select" id="category" name="category" required>
+            <option value="">Select Category</option>
+            <option value="Economy" <%= car.category === 'Economy' ? 'selected' : '' %>>Economy</option>
+            <option value="Compact" <%= car.category === 'Compact' ? 'selected' : '' %>>Compact</option>
+            <option value="Mid-size" <%= car.category === 'Mid-size' ? 'selected' : '' %>>Mid-size</option>
+            <option value="Full-size" <%= car.category === 'Full-size' ? 'selected' : '' %>>Full-size</option>
+            <option value="Premium" <%= car.category === 'Premium' ? 'selected' : '' %>>Premium</option>
+            <option value="Luxury" <%= car.category === 'Luxury' ? 'selected' : '' %>>Luxury</option>
+            <option value="SUV" <%= car.category === 'SUV' ? 'selected' : '' %>>SUV</option>
+            <option value="Van" <%= car.category === 'Van' ? 'selected' : '' %>>Van</option>
+          </select>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="pricePerDay" class="form-label fw-bold">Price Per Day (BHD) *</label>
+          <input type="number" class="form-control" id="pricePerDay" name="pricePerDay" 
+                 value="<%= car.pricePerDay %>" step="0.01" min="0" placeholder="25.00" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specifications -->
+    <div class="form-section">
+      <h5><i class="fas fa-cogs me-2"></i>Specifications</h5>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="seats" class="form-label fw-bold">Seats *</label>
+          <input type="number" class="form-control" id="seats" name="seats" 
+                 value="<%= car.seats %>" min="2" max="12" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="doors" class="form-label fw-bold">Doors *</label>
+          <input type="number" class="form-control" id="doors" name="doors" 
+                 value="<%= car.doors %>" min="2" max="5" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="transmission" class="form-label fw-bold">Transmission *</label>
+          <select class="form-select" id="transmission" name="transmission" required>
+            <option value="">Select Transmission</option>
+            <option value="Automatic" <%= car.transmission === 'Automatic' ? 'selected' : '' %>>Automatic</option>
+            <option value="Manual" <%= car.transmission === 'Manual' ? 'selected' : '' %>>Manual</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="fuelType" class="form-label fw-bold">Fuel Type *</label>
+          <select class="form-select" id="fuelType" name="fuelType" required>
+            <option value="">Select Fuel Type</option>
+            <option value="Petrol" <%= car.fuelType === 'Petrol' ? 'selected' : '' %>>Petrol</option>
+            <option value="Diesel" <%= car.fuelType === 'Diesel' ? 'selected' : '' %>>Diesel</option>
+            <option value="Electric" <%= car.fuelType === 'Electric' ? 'selected' : '' %>>Electric</option>
+            <option value="Hybrid" <%= car.fuelType === 'Hybrid' ? 'selected' : '' %>>Hybrid</option>
+          </select>
+        </div>
+        
+        <div class="col-md-6 mb-3">
+          <label for="color" class="form-label fw-bold">Color *</label>
+          <input type="text" class="form-control" id="color" name="color" 
+                 value="<%= car.color %>" placeholder="e.g., White, Black, Silver" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle Details -->
+    <div class="form-section">
+      <h5><i class="fas fa-id-card me-2"></i>Vehicle Details</h5>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="licensePlate" class="form-label fw-bold">License Plate *</label>
+          <input type="text" class="form-control" id="licensePlate" name="licensePlate" 
+                 value="<%= car.licensePlate %>" placeholder="e.g., 12345" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="mileage" class="form-label fw-bold">Mileage (km) *</label>
+          <input type="number" class="form-control" id="mileage" name="mileage" 
+                 value="<%= car.mileage %>" min="0" step="1" placeholder="0" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="location" class="form-label fw-bold">Location *</label>
+          <input type="text" class="form-control" id="location" name="location" 
+                 value="<%= car.location %>" placeholder="e.g., Manama, Riffa, Muharraq" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <div class="form-section">
+      <h5><i class="fas fa-images me-2"></i>Images</h5>
+      
+      <!-- Existing Images -->
+      <% if (car.images && car.images.length > 0) { %>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Current Images:</label>
+          <% if (car.images.length > 1) { %>
+            <div class="alert alert-info mb-2">
+              <i class="fas fa-images me-2"></i><strong><%= car.images.length %> images</strong> currently saved
+            </div>
+          <% } %>
+          <div class="d-flex flex-wrap gap-2" id="existingImages">
+            <% car.images.forEach((image, index) => { %>
+              <div class="position-relative image-container" data-image="<%= image %>">
+                <img src="<%= image %>" class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;" alt="Car image <%= index + 1 %>">
+                <span class="badge bg-secondary position-absolute bottom-0 start-0 m-1"><%= index + 1 %></span>
+                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 remove-image-btn" 
+                        onclick="removeImage(this, '<%= image %>')" title="Remove image">
+                  <i class="fas fa-times"></i>
+                </button>
+                <input type="hidden" class="existing-image-input" name="existingImages" value="<%= image %>">
+              </div>
+            <% }) %>
+          </div>
+          <small class="text-muted">Click the X button to remove an image</small>
+        </div>
+      <% } %>
+      
+      <!-- Upload New Images -->
+      <div class="mb-3">
+        <label for="images" class="form-label fw-bold">Upload New Images (Optional)</label>
+        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple>
+        <small class="form-text text-muted">Select up to 5 new images to replace existing ones (Max 5MB each). Leave empty to keep current images.</small>
+      </div>
+      
+      <!-- New Image Preview -->
+      <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+        <label class="form-label fw-bold">New Image Preview:</label>
+        <div id="imagePreview" class="d-flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Additional Information -->
+    <div class="form-section">
+      <h5><i class="fas fa-file-alt me-2"></i>Additional Information</h5>
+      <div class="mb-3">
+        <label for="description" class="form-label fw-bold">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="3" 
+                  placeholder="Enter a detailed description of the car..."><%= car.description || '' %></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="features" class="form-label fw-bold">Features (comma-separated)</label>
+        <input type="text" class="form-control" id="features" name="features" 
+               value="<%= car.features ? car.features.join(', ') : '' %>" 
+               placeholder="GPS, Bluetooth, Backup Camera, etc.">
+        <small class="form-text text-muted">Enter features separated by commas</small>
+      </div>
+
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="isAvailable" name="isAvailable" 
+               <%= car.isAvailable ? 'checked' : '' %>>
+        <label class="form-check-label fw-bold" for="isAvailable">Available for Rent</label>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Update Car</button>
+      <a href="/admin/cars" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Remove existing image
+  function removeImage(button, imageUrl) {
+    if (confirm('Are you sure you want to remove this image?')) {
+      const container = button.closest('.image-container');
+      const input = container.querySelector('.existing-image-input');
+      
+      // Remove the hidden input so this image won't be kept
+      if (input) {
+        input.remove();
+      }
+      
+      // Add visual indication that image will be removed
+      container.style.opacity = '0.3';
+      container.style.position = 'relative';
+      container.style.filter = 'grayscale(100%)';
+      
+      // Add "REMOVED" badge
+      const badge = document.createElement('span');
+      badge.className = 'badge bg-danger position-absolute top-50 start-50 translate-middle';
+      badge.style.fontSize = '16px';
+      badge.style.fontWeight = 'bold';
+      badge.style.zIndex = '10';
+      badge.textContent = 'WILL BE REMOVED';
+      container.appendChild(badge);
+      
+      // Disable the remove button
+      button.disabled = true;
+      button.style.display = 'none';
+    }
+  }
+  
+  // Image preview functionality for new uploads
+  document.getElementById('images').addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    const preview = document.getElementById('imagePreview');
+    
+    if (files.length > 0) {
+      previewContainer.style.display = 'block';
+      preview.innerHTML = '';
+      
+      // Show file count if multiple
+      if (files.length > 1) {
+        const countBadge = document.createElement('div');
+        countBadge.className = 'alert alert-success mb-3';
+        countBadge.innerHTML = `<i class="fas fa-images me-2"></i><strong>${files.length} new images</strong> will be added`;
+        preview.appendChild(countBadge);
+      }
+      
+      files.forEach((file, index) => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          
+          reader.onload = function(e) {
+            const div = document.createElement('div');
+            div.className = 'position-relative';
+            div.style.width = '150px';
+            
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'img-thumbnail';
+            img.style.width = '150px';
+            img.style.height = '150px';
+            img.style.objectFit = 'cover';
+            
+            // Image number
+            const numberBadge = document.createElement('span');
+            numberBadge.className = 'badge bg-primary position-absolute top-0 start-0 m-1';
+            numberBadge.textContent = index + 1;
+            
+            // NEW badge
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-success position-absolute top-0 end-0 m-1';
+            badge.textContent = 'NEW';
+            
+            div.appendChild(img);
+            div.appendChild(numberBadge);
+            div.appendChild(badge);
+            preview.appendChild(div);
+          };
+          
+          reader.readAsDataURL(file);
+        }
+      });
+    } else {
+      previewContainer.style.display = 'none';
+    }
+  });
+  
+  // Debug: Log form data before submission
+  document.getElementById('editCarForm').addEventListener('submit', function(e) {
+    const formData = new FormData(this);
+    console.log('=== Form Submission Debug ===');
+    console.log('Existing images in form:');
+    const existingImages = formData.getAll('existingImages');
+    console.log('existingImages array:', existingImages);
+    console.log('Number of existing images:', existingImages.length);
+    
+    const newFiles = formData.getAll('images');
+    console.log('New image files:', newFiles.length);
+    
+    console.log('All form entries:');
+    for (let [key, value] of formData.entries()) {
+      if (key === 'images') {
+        console.log(key, ':', value.name || value);
+      } else {
+        console.log(key, ':', value);
+      }
+    }
+  });
+</script>
+    } else {
+      previewContainer.style.display = 'none';
+    }
+  });
+</script>

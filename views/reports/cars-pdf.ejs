@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 1cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .metric-box {
+            border: 2px solid #dee2e6;
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        table {
+            font-size: 11px;
+        }
+        .performance-excellent { color: #28a745; font-weight: bold; }
+        .performance-good { color: #17a2b8; font-weight: bold; }
+        .performance-fair { color: #ffc107; font-weight: bold; }
+        .performance-poor { color: #dc3545; font-weight: bold; }
+        .footer {
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 2px solid #dee2e6;
+            text-align: center;
+            font-size: 10px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="mb-2">Car Rental Business Performance Report</h1>
+            <p class="mb-0">Report Period: <%= summary.startDate %> to <%= summary.endDate %> (<%= summary.periodDays %> days)</p>
+            <small>Generated on: <%= new Date().toLocaleString() %></small>
+        </div>
+
+        <!-- Executive Summary -->
+        <h4 class="mb-3">Executive Summary</h4>
+        <div class="row mb-4">
+            <div class="col-3">
+                <div class="metric-box">
+                    <div class="metric-label text-muted">Total Revenue</div>
+                    <div class="metric-value text-success">BHD <%= summary.totalRevenue %></div>
+                    <small>Avg/Day: BHD <%= summary.avgRevenuePerDay %></small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="metric-box">
+                    <div class="metric-label text-muted">Total Bookings</div>
+                    <div class="metric-value"><%= summary.totalBookings %></div>
+                    <small>Avg Value: BHD <%= summary.avgBookingValue %></small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="metric-box">
+                    <div class="metric-label text-muted">Fleet Utilization</div>
+                    <div class="metric-value text-info"><%= summary.fleetUtilization %>%</div>
+                    <small><%= summary.activeCars %>/<%= summary.totalFleetSize %> cars</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="metric-box">
+                    <div class="metric-label text-muted">Days Rented</div>
+                    <div class="metric-value text-warning"><%= summary.totalDaysRented %></div>
+                    <small>Avg Util: <%= summary.avgUtilization %>%</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Performance Table -->
+        <h4 class="mb-3">Detailed Vehicle Performance</h4>
+        <table class="table table-bordered table-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Category</th>
+                    <th>Times Booked</th>
+                    <th>Total Revenue</th>
+                    <th>Days Rented</th>
+                    <th>Avg Rental Length</th>
+                    <th>Daily Earnings</th>
+                    <th>Booking Rate</th>
+                    <th>Status</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% reports.forEach((report, index) => { %>
+                    <tr <%= index % 2 === 0 ? 'class="table-light"' : '' %>>
+                        <td><strong><%= report._id.make %> <%= report._id.model %></strong> (<%= report._id.year %>)</td>
+                        <td><%= report._id.category %></td>
+                        <td><%= report.totalBookings %></td>
+                        <td class="text-success"><strong>BHD <%= report.totalRevenue.toFixed(2) %></strong></td>
+                        <td><%= report.totalDays %></td>
+                        <td><%= report.avgRentalDays.toFixed(1) %> days</td>
+                        <td>BHD <%= report.revenuePerDay %></td>
+                        <td><%= report.utilizationRate %>%</td>
+                        <td>
+                            ✓ <%= report.completedBookings %>
+                            <% if (report.cancelledBookings > 0) { %>
+                                | ✗ <%= report.cancelledBookings %>
+                            <% } %>
+                        </td>
+                        <td class="performance-<%= report.performance.toLowerCase() %>">
+                            <%= report.performance %>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+            <tfoot class="table-secondary">
+                <tr>
+                    <th colspan="2">TOTALS / AVERAGES</th>
+                    <th><%= summary.totalBookings %></th>
+                    <th class="text-success">BHD <%= summary.totalRevenue %></th>
+                    <th><%= summary.totalDaysRented %></th>
+                    <th><%= (summary.totalDaysRented / summary.totalBookings).toFixed(1) %> days</th>
+                    <th>BHD <%= summary.avgRevenuePerDay %></th>
+                    <th><%= summary.avgUtilization %>%</th>
+                    <th colspan="2">-</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Key Insights -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <h4>Key Business Insights</h4>
+                <ul>
+                    <li><strong>Fleet Efficiency:</strong> <%= summary.fleetUtilization %>% utilization indicates <%= parseFloat(summary.fleetUtilization) > 60 ? 'excellent' : parseFloat(summary.fleetUtilization) > 40 ? 'good' : 'room for improvement' %> in asset management.</li>
+                    <li><strong>Revenue Performance:</strong> Average booking value of BHD <%= summary.avgBookingValue %> with <%= summary.totalBookings %> completed transactions.</li>
+                    <li><strong>Top Performers:</strong> <%= reports.slice(0, 3).map(r => r._id.make + ' ' + r._id.model).join(', ') %></li>
+                    <li><strong>Optimization Opportunity:</strong> <%= reports.filter(r => parseFloat(r.utilizationRate) < 30).length %> vehicle(s) showing low utilization requiring attention.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Confidential Business Report</strong> | Generated by Car Rental Management System</p>
+            <p>This report contains proprietary business information. Distribution limited to authorized personnel only.</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-print when loaded
+        window.onload = function() {
+            window.print();
+        };
+    </script>
+</body>
+</html>

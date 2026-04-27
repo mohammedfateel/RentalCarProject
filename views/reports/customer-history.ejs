@@ -1,0 +1,120 @@
+<% layout('layouts/main') %>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>
+                    <i class="fas fa-users me-2"></i>
+                    Customer Rental History
+                </h1>
+                <a href="/reports" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Filter Form -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>
+                        Search Customer
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="/reports/customer-history">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="email" class="form-label">Customer Email</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="customer@example.com" value="<%= filters.email || '' %>">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="startDate" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="startDate" name="startDate" value="<%= filters.startDate || '' %>">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="endDate" name="endDate" value="<%= filters.endDate || '' %>">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-1"></i>
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <% if (customerHistory && customerHistory.length > 0) { %>
+                <% customerHistory.forEach(customer => { %>
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-user me-2"></i>
+                                        <%= customer.customer.firstName %> <%= customer.customer.lastName %>
+                                    </h5>
+                                    <small class="text-muted"><%= customer.customer.email %></small>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <span class="badge bg-primary fs-6 me-2">
+                                        <%= customer.totalBookings %> Bookings
+                                    </span>
+                                    <span class="badge bg-success fs-6">
+                                        BHD <%= customer.totalSpent.toFixed(2) %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Car</th>
+                                            <th>Dates</th>
+                                            <th>Days</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% customer.bookings.forEach(booking => { %>
+                                            <tr>
+                                                <td>
+                                                    <%= booking.car.make %> <%= booking.car.model %> 
+                                                    <small class="text-muted">(<%= booking.car.year %>)</small>
+                                                </td>
+                                                <td>
+                                                    <%= new Date(booking.startDate).toLocaleDateString() %> - 
+                                                    <%= new Date(booking.endDate).toLocaleDateString() %>
+                                                </td>
+                                                <td><%= booking.totalDays %></td>
+                                                <td>BHD <%= booking.totalAmount.toFixed(2) %></td>
+                                                <td>
+                                                    <span class="badge bg-<%= booking.status === 'completed' || booking.status === 'returned' ? 'success' : booking.status === 'active' ? 'info' : booking.status === 'confirmed' ? 'primary' : 'secondary' %>">
+                                                        <%= booking.status %>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No customer history found for the selected criteria. Try searching with a different email address or date range.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>

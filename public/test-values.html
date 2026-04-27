@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking System Test Values - CarRental</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { padding: 20px; background-color: #f8f9fa; }
+    .test-card { margin-bottom: 20px; }
+    .code-block { background-color: #f4f4f4; padding: 10px; border-radius: 5px; font-family: monospace; }
+    .badge-lg { font-size: 0.9rem; padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="mb-4"><i class="fas fa-vial me-2"></i>Booking System Test Values</h1>
+    
+    <!-- Test Users -->
+    <div class="card test-card">
+      <div class="card-header bg-primary text-white">
+        <h3><i class="fas fa-users me-2"></i>Test Users</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4">
+            <h5>User 1: John Doe</h5>
+            <ul class="list-unstyled">
+              <li><strong>Email:</strong> john.doe@test.com</li>
+              <li><strong>Password:</strong> password123</li>
+              <li><strong>Phone:</strong> +97312345678</li>
+              <li><strong>License:</strong> BH123456</li>
+              <li><strong>DOB:</strong> 1990-05-15</li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>User 2: Sarah Smith</h5>
+            <ul class="list-unstyled">
+              <li><strong>Email:</strong> sarah.smith@test.com</li>
+              <li><strong>Password:</strong> password123</li>
+              <li><strong>Phone:</strong> +97387654321</li>
+              <li><strong>License:</strong> BH789012</li>
+              <li><strong>DOB:</strong> 1985-08-22</li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>User 3: Ahmed Al-Khalifa</h5>
+            <ul class="list-unstyled">
+              <li><strong>Email:</strong> ahmed.alkhalifa@test.com</li>
+              <li><strong>Password:</strong> password123</li>
+              <li><strong>Phone:</strong> +97399887766</li>
+              <li><strong>License:</strong> BH345678</li>
+              <li><strong>DOB:</strong> 1992-03-10</li>
+            </ul>
+          </div>
+        </div>
+        <div class="alert alert-info mt-3">
+          <strong>Admin User:</strong> admin@carrental.bh / admin123
+        </div>
+      </div>
+    </div>
+
+    <!-- Rental Types & Discounts -->
+    <div class="card test-card">
+      <div class="card-header bg-success text-white">
+        <h3><i class="fas fa-tag me-2"></i>Rental Types & Discounts</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="text-center p-3 bg-light rounded">
+              <h4>Daily Rental</h4>
+              <span class="badge bg-secondary badge-lg">0% Discount</span>
+              <p class="mt-2">Standard daily rate<br>Multiplier: 1.0</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center p-3 bg-light rounded">
+              <h4>Weekly Rental</h4>
+              <span class="badge bg-success badge-lg">10% Discount</span>
+              <p class="mt-2">Save 10% on 7+ days<br>Multiplier: 0.9</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center p-3 bg-light rounded">
+              <h4>Monthly Rental</h4>
+              <span class="badge bg-warning badge-lg">20% Discount</span>
+              <p class="mt-2">Save 20% on 30+ days<br>Multiplier: 0.8</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Services -->
+    <div class="card test-card">
+      <div class="card-header bg-info text-white">
+        <h3><i class="fas fa-plus-circle me-2"></i>Additional Services</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <div class="p-2 border rounded mb-2">
+              <strong>GPS Navigation</strong><br>
+              <span class="text-success">BHD 10/day</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-2 border rounded mb-2">
+              <strong>Child Safety Seat</strong><br>
+              <span class="text-success">BHD 15/day</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-2 border rounded mb-2">
+              <strong>Additional Driver</strong><br>
+              <span class="text-success">BHD 20/day</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-2 border rounded mb-2">
+              <strong>Full Insurance</strong><br>
+              <span class="text-success">BHD 25/day</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sample Booking Scenarios -->
+    <div class="card test-card">
+      <div class="card-header bg-warning text-dark">
+        <h3><i class="fas fa-calendar-check me-2"></i>Sample Booking Scenarios</h3>
+      </div>
+      <div class="card-body">
+        <div class="accordion" id="scenariosAccordion">
+          <!-- Scenario 1 -->
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#scenario1">
+                Scenario 1: Daily Rental - 3 Days with Services
+              </button>
+            </h2>
+            <div id="scenario1" class="accordion-collapse collapse show" data-bs-parent="#scenariosAccordion">
+              <div class="accordion-body">
+                <div class="code-block">
+Rental Type: daily
+Start Date: Tomorrow
+End Date: +4 days (3 days total)
+Services: GPS Navigation (BHD 10), Child Safety Seat (BHD 15)
+Driver License: BH123456
+Contact Phone: +97312345678
+Notes: "Please have the car ready by 9 AM"
+
+Example Car: Toyota Corolla (BHD 30/day)
+Expected Cost: (3 days × BHD 30) + BHD 10 + BHD 15 = BHD 115
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scenario 2 -->
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#scenario2">
+                Scenario 2: Weekly Rental - 7 Days with 10% Discount
+              </button>
+            </h2>
+            <div id="scenario2" class="accordion-collapse collapse" data-bs-parent="#scenariosAccordion">
+              <div class="accordion-body">
+                <div class="code-block">
+Rental Type: weekly
+Start Date: +2 days
+End Date: +9 days (7 days total)
+Services: Additional Driver (BHD 20), Full Insurance (BHD 25)
+Driver License: BH789012
+Contact Phone: +97387654321
+Notes: "Need vehicle for business trip"
+
+Example Car: Toyota Camry (BHD 45/day)
+With 10% discount: BHD 45 × 0.9 = BHD 40.50/day
+Expected Cost: (7 days × BHD 40.50) + BHD 20 + BHD 25 = BHD 328.50
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scenario 3 -->
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#scenario3">
+                Scenario 3: Monthly Rental - 30 Days with 20% Discount
+              </button>
+            </h2>
+            <div id="scenario3" class="accordion-collapse collapse" data-bs-parent="#scenariosAccordion">
+              <div class="accordion-body">
+                <div class="code-block">
+Rental Type: monthly
+Start Date: +5 days
+End Date: +35 days (30 days total)
+Services: GPS (BHD 10), Additional Driver (BHD 20), Full Insurance (BHD 25)
+Driver License: BH345678
+Contact Phone: +97399887766
+Notes: "Long term rental for family visit"
+
+Example Car: Honda Accord (BHD 48/day)
+With 20% discount: BHD 48 × 0.8 = BHD 38.40/day
+Expected Cost: (30 days × BHD 38.40) + BHD 10 + BHD 20 + BHD 25 = BHD 1,207
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Locations -->
+    <div class="card test-card">
+      <div class="card-header bg-dark text-white">
+        <h3><i class="fas fa-map-marker-alt me-2"></i>Available Locations in Bahrain</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <ul class="list-unstyled">
+              <li>✓ Manama</li>
+              <li>✓ Riffa</li>
+              <li>✓ Muharraq</li>
+            </ul>
+          </div>
+          <div class="col-md-3">
+            <ul class="list-unstyled">
+              <li>✓ Isa Town</li>
+              <li>✓ Sitra</li>
+              <li>✓ Hamad Town</li>
+            </ul>
+          </div>
+          <div class="col-md-3">
+            <ul class="list-unstyled">
+              <li>✓ Jidhafs</li>
+              <li>✓ Budaiya</li>
+              <li>✓ Amwaj Islands</li>
+            </ul>
+          </div>
+          <div class="col-md-3">
+            <ul class="list-unstyled">
+              <li>✓ Seef</li>
+              <li>✓ Diplomatic Area</li>
+              <li>✓ BH Airport</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Testing -->
+    <div class="card test-card">
+      <div class="card-header bg-secondary text-white">
+        <h3><i class="fas fa-code me-2"></i>API Endpoints for Testing</h3>
+      </div>
+      <div class="card-body">
+        <h5>Booking Endpoints:</h5>
+        <ul>
+          <li><code>POST /bookings</code> - Create new booking</li>
+          <li><code>GET /bookings</code> - Get user's bookings (requires auth)</li>
+          <li><code>GET /bookings/:id</code> - Get specific booking details (requires auth)</li>
+          <li><code>DELETE /bookings/:id</code> - Cancel booking (requires auth)</li>
+        </ul>
+        <h5>Required Fields for Booking:</h5>
+        <div class="code-block">
+{
+  "carId": "valid_car_id",
+  "startDate": "2025-12-20",
+  "endDate": "2025-12-23",
+  "pickupLocation": "Manama",
+  "dropoffLocation": "Manama",
+  "driverLicense": "BH123456",
+  "contactPhone": "+97312345678",
+  "rentalType": "daily",
+  "additionalServices": ["GPS Navigation:10", "Child Safety Seat:15"],
+  "notes": "Optional notes"
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- Test Commands -->
+    <div class="card test-card">
+      <div class="card-header bg-danger text-white">
+        <h3><i class="fas fa-terminal me-2"></i>Test Commands</h3>
+      </div>
+      <div class="card-body">
+        <h5>Run Tests:</h5>
+        <div class="code-block">
+# Run booking system tests
+npm run test:booking
+
+# Seed database with sample data
+npm run seed
+
+# Download all car images
+npm run download-images
+
+# Complete setup (images + seed)
+npm run setup
+
+# Start server
+npm start
+
+# Start development server with auto-reload
+npm run dev
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

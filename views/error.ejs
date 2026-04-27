@@ -1,0 +1,35 @@
+<% layout('layouts/main') %>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="text-center">
+        <div class="error-icon mb-4">
+          <i class="fas fa-exclamation-triangle fa-5x text-warning"></i>
+        </div>
+        
+        <h1 class="display-4 fw-bold text-dark mb-3"><%= typeof message !== 'undefined' ? message : 'Oops! Something went wrong' %></h1>
+        
+        <% if (typeof error !== 'undefined' && error.stack && process.env.NODE_ENV === 'development') { %>
+          <div class="alert alert-danger text-start">
+            <h6>Error Details (Development Mode):</h6>
+            <pre class="small"><%= error.stack %></pre>
+          </div>
+        <% } %>
+        
+        <p class="lead text-muted mb-4">
+          We apologize for the inconvenience. Please try again or contact our support team if the problem persists.
+        </p>
+        
+        <div class="d-grid gap-2 d-md-block">
+          <a href="/" class="btn btn-primary btn-lg">
+            <i class="fas fa-home me-2"></i>Go Home
+          </a>
+          <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
+            <i class="fas fa-arrow-left me-2"></i>Go Back
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

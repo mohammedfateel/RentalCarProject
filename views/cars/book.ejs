@@ -1,0 +1,671 @@
+<% layout('layouts/main') %>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Car Details -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h2 class="card-title">Book <%= car.displayName || (car.year + ' ' + car.make + ' ' + car.model) %></h2>
+          <div class="row">
+            <div class="col-md-6">
+              <img src="<%= car.images && car.images[0] ? car.images[0] : '/images/placeholder-car.svg' %>" 
+                   class="img-fluid rounded" alt="<%= car.displayName || (car.year + ' ' + car.make + ' ' + car.model) %>">
+            </div>
+            <div class="col-md-6">
+              <h5>Car Details</h5>
+              <ul class="list-unstyled">
+                <li><strong>Category:</strong> <%= car.category %></li>
+                <li><strong>Seats:</strong> <%= car.seats %></li>
+                <li><strong>Transmission:</strong> <%= car.transmission %></li>
+                <li><strong>Fuel Type:</strong> <%= car.fuelType %></li>
+                <li><strong>Location:</strong> <%= car.location %></li>
+                <li><strong>Price:</strong> <span class="h5 text-primary">BHD <%= car.pricePerDay %>/day</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Booking Form -->
+      <div class="card">
+        <div class="card-body">
+          <h4 class="card-title">Booking Information</h4>
+          <form action="/bookings" method="POST">
+            <input type="hidden" name="carId" value="<%= car._id %>">
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="startDate" class="form-label">Pickup Date</label>
+                <input type="date" class="form-control" id="startDate" name="startDate" required>
+                <small class="text-success" id="startDateHelp">Select an available date</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="endDate" class="form-label">Return Date</label>
+                <input type="date" class="form-control" id="endDate" name="endDate" required>
+                <small class="text-success" id="endDateHelp">Must be after pickup date</small>
+              </div>
+            </div>
+            
+            <!-- Unavailable Dates Info -->
+            <div class="alert alert-info" id="unavailableDatesInfo" style="display: none;">
+              <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Unavailable Dates</h6>
+              <div id="unavailableDatesList"></div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="pickupLocation" class="form-label">Pickup Location</label>
+                <input type="text" class="form-control" id="pickupLocation" name="pickupLocation" 
+                       value="<%= car.location %>" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="dropoffLocation" class="form-label">Drop-off Location</label>
+                <input type="text" class="form-control" id="dropoffLocation" name="dropoffLocation" 
+                       value="<%= car.location %>" required>
+              </div>
+            </div>
+            
+            <!-- Required Information -->
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="driverLicense" class="form-label">Driver License Number *</label>
+                <input type="text" class="form-control" id="driverLicense" name="driverLicense" 
+                       value="<%= userLicense %>"
+                       placeholder="e.g., 123456789" 
+                       pattern="[0-9\s]+"
+                       title="Only digits and spaces allowed"
+                       required>
+                <% if (userLicense) { %>
+                  <small class="text-muted"><i class="fas fa-check-circle text-success me-1"></i>From your profile</small>
+                <% } %>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="contactPhone" class="form-label">Contact Phone *</label>
+                <input type="text" class="form-control" id="contactPhone" name="contactPhone" 
+                       value="<%= userPhone %>"
+                       placeholder="e.g., 973 1234 5678"
+                       pattern="[0-9\s]+"
+                       title="Only digits and spaces allowed"
+                       required>
+                <% if (userPhone) { %>
+                  <small class="text-muted"><i class="fas fa-check-circle text-success me-1"></i>From your profile</small>
+                <% } %>
+              </div>
+            </div>
+            
+            <!-- Rental Type -->
+            <div class="mb-3">
+              <label for="rentalType" class="form-label">Rental Type *</label>
+              <select class="form-select" id="rentalType" name="rentalType" required>
+                <option value="">Select rental type</option>
+                <option value="daily" selected>Daily Rental</option>
+                <option value="weekly">Weekly Rental (10% discount)</option>
+                <option value="monthly">Monthly Rental (20% discount)</option>
+              </select>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Additional Services (Optional)</label>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="additionalServices" 
+                           value="GPS Navigation:10" id="gps">
+                    <label class="form-check-label" for="gps">
+                      GPS Navigation (+BHD 10/day)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="additionalServices" 
+                           value="Child Safety Seat:15" id="childSeat">
+                    <label class="form-check-label" for="childSeat">
+                      Child Safety Seat (+BHD 15/day)
+                    </label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="additionalServices" 
+                           value="Additional Driver:20" id="additionalDriver">
+                    <label class="form-check-label" for="additionalDriver">
+                      Additional Driver (+BHD 20/day)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="additionalServices" 
+                           value="Full Insurance:25" id="fullInsurance">
+                    <label class="form-check-label" for="fullInsurance">
+                      Full Coverage Insurance (+BHD 25/day)
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="notes" class="form-label">Special Requests (Optional)</label>
+              <textarea class="form-control" id="notes" name="notes" rows="3" 
+                        placeholder="Any special requests or notes..."></textarea>
+            </div>
+            
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-calendar-check me-2"></i>Book Now
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Booking Summary -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Booking Summary</h5>
+          
+          <div id="totalPrice" data-price-per-day="<%= car.pricePerDay %>">
+            <strong>Select dates to see total price</strong>
+          </div>
+          
+          <hr>
+          
+          <div class="rental-info">
+            <h6>Important Information</h6>
+            <ul class="list-unstyled small">
+              <li><i class="fas fa-info-circle text-primary me-2"></i>Minimum rental: 1 day</li>
+              <li><i class="fas fa-id-card text-primary me-2"></i>Valid driver's license required</li>
+              <li><i class="fas fa-credit-card text-primary me-2"></i>Credit card required for security deposit</li>
+              <li><i class="fas fa-clock text-primary me-2"></i>24/7 roadside assistance included</li>
+              <li><i class="fas fa-shield-alt text-primary me-2"></i>Full insurance coverage available</li>
+            </ul>
+          </div>
+          
+          <hr>
+          
+          <div class="contact-info">
+            <h6>Need Help?</h6>
+            <p class="small text-muted mb-2">Contact our booking team</p>
+            <p class="small">
+              <i class="fas fa-phone text-primary me-2"></i>+973 1234 5678<br>
+              <i class="fas fa-envelope text-primary me-2"></i>booking@carrental.bh
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Back Button -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <a href="/cars/<%= car._id %>" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Car Details
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Auto-calculate price when dates change
+document.addEventListener('DOMContentLoaded', function() {
+  const startDate = document.getElementById('startDate');
+  const endDate = document.getElementById('endDate');
+  const totalPriceDiv = document.getElementById('totalPrice');
+  const pricePerDay = parseFloat(totalPriceDiv.dataset.pricePerDay);
+  const carId = '<%= car._id %>';
+  const startDateHelp = document.getElementById('startDateHelp');
+  const endDateHelp = document.getElementById('endDateHelp');
+  const unavailableDatesInfo = document.getElementById('unavailableDatesInfo');
+  const unavailableDatesList = document.getElementById('unavailableDatesList');
+  let unavailableDates = [];
+  
+  // Fetch unavailable dates for this car
+  fetch(`/cars/${carId}/unavailable-dates`)
+    .then(response => response.json())
+    .then(data => {
+      unavailableDates = data.unavailableDates || [];
+      displayUnavailableDates();
+      setupDatePickers();
+    })
+    .catch(error => {
+      console.error('Error fetching unavailable dates:', error);
+      setupDatePickers();
+    });
+  
+  function displayUnavailableDates() {
+    if (unavailableDates.length > 0) {
+      unavailableDatesInfo.style.display = 'block';
+      let html = '<ul class="mb-0">';
+      unavailableDates.forEach(range => {
+        const start = new Date(range.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const end = new Date(range.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        html += `<li><strong>${start}</strong> to <strong>${end}</strong></li>`;
+      });
+      html += '</ul>';
+      unavailableDatesList.innerHTML = html;
+    }
+  }
+  
+  function isDateInRange(checkDate, rangeStart, rangeEnd) {
+    const check = new Date(checkDate);
+    const start = new Date(rangeStart);
+    const end = new Date(rangeEnd);
+    
+    // Normalize to start of day for comparison
+    check.setHours(0, 0, 0, 0);
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+    
+    return check >= start && check <= end;
+  }
+  
+  function isDateUnavailable(dateStr) {
+    for (const range of unavailableDates) {
+      if (isDateInRange(dateStr, range.start, range.end)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  
+  function isRangeAvailable(startDateStr, endDateStr) {
+    const start = new Date(startDateStr);
+    const end = new Date(endDateStr);
+    
+    // Check each date in the range
+    let current = new Date(start);
+    while (current <= end) {
+      const dateStr = current.toISOString().split('T')[0];
+      if (isDateUnavailable(dateStr)) {
+        return false;
+      }
+      current.setDate(current.getDate() + 1);
+    }
+    return true;
+  }
+  
+  function getNextAvailableDate(fromDate) {
+    let current = new Date(fromDate);
+    let maxAttempts = 365;
+    let attempts = 0;
+    
+    while (attempts < maxAttempts) {
+      const dateStr = current.toISOString().split('T')[0];
+      if (!isDateUnavailable(dateStr)) {
+        return dateStr;
+      }
+      current.setDate(current.getDate() + 1);
+      attempts++;
+    }
+    
+    return fromDate.toISOString().split('T')[0];
+  }
+  
+  function setupDatePickers() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().split('T')[0];
+    
+    // Set minimum dates to today (disables past dates)
+    startDate.min = todayStr;
+    endDate.min = todayStr;
+    
+    // Find first available date starting from today
+    const firstAvailable = getNextAvailableDate(today);
+    startDate.value = firstAvailable;
+    
+    // Set end date minimum to day after start date
+    const tomorrow = new Date(firstAvailable);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextAvailable = getNextAvailableDate(tomorrow);
+    endDate.value = nextAvailable;
+    endDate.min = nextAvailable;
+    
+    calculatePrice();
+    addDateValidation();
+  }
+  
+  function addDateValidation() {
+    // Add custom validation styling
+    const style = document.createElement('style');
+    style.textContent = `
+      input[type="date"].date-valid {
+        border-color: #198754;
+        background-color: #d1e7dd;
+      }
+      input[type="date"].date-invalid {
+        border-color: #dc3545;
+        background-color: #f8d7da;
+      }
+      .text-success-custom {
+        color: #198754;
+        font-weight: 500;
+      }
+      .text-danger-custom {
+        color: #dc3545;
+        font-weight: 500;
+      }
+    `;
+    document.head.appendChild(style);
+    
+    startDate.addEventListener('change', function() {
+      const selectedDate = startDate.value;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const selected = new Date(selectedDate);
+      selected.setHours(0, 0, 0, 0);
+      
+      // Check if date is in the past (before today)
+      if (selected < today) {
+        startDate.classList.remove('date-valid');
+        startDate.classList.add('date-invalid');
+        startDateHelp.className = 'text-danger-custom';
+        startDateHelp.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>Cannot select a date in the past.';
+        
+        // Auto-correct to today or next available
+        setTimeout(() => {
+          const nextAvailable = getNextAvailableDate(today);
+          startDate.value = nextAvailable;
+          startDate.dispatchEvent(new Event('change'));
+        }, 2000);
+        return;
+      }
+      
+      if (isDateUnavailable(selectedDate)) {
+        startDate.classList.remove('date-valid');
+        startDate.classList.add('date-invalid');
+        startDateHelp.className = 'text-danger-custom';
+        startDateHelp.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>This date is unavailable. Please select another date.';
+        
+        // Auto-correct to next available date
+        setTimeout(() => {
+          const nextAvailable = getNextAvailableDate(new Date(selectedDate));
+          startDate.value = nextAvailable;
+          startDate.dispatchEvent(new Event('change'));
+        }, 2000);
+        return;
+      }
+      
+      startDate.classList.remove('date-invalid');
+      startDate.classList.add('date-valid');
+      startDateHelp.className = 'text-success-custom';
+      startDateHelp.innerHTML = '<i class="fas fa-check-circle me-1"></i>Date available!';
+      
+      // Update end date minimum
+      const start = new Date(startDate.value);
+      const dayAfterStart = new Date(start);
+      dayAfterStart.setDate(dayAfterStart.getDate() + 1);
+      const minEndDate = getNextAvailableDate(dayAfterStart);
+      endDate.min = minEndDate;
+      
+      // If end date is now invalid, update it
+      if (endDate.value && endDate.value <= startDate.value) {
+        endDate.value = minEndDate;
+        endDate.dispatchEvent(new Event('change'));
+      } else if (endDate.value) {
+        // Check if the range is valid
+        validateDateRange();
+      }
+      
+      calculatePrice();
+    });
+    
+    endDate.addEventListener('change', function() {
+      const selectedEndDate = endDate.value;
+      
+      if (isDateUnavailable(selectedEndDate)) {
+        endDate.classList.remove('date-valid');
+        endDate.classList.add('date-invalid');
+        endDateHelp.className = 'text-danger-custom';
+        endDateHelp.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>This date is unavailable. Please select another date.';
+        
+        // Auto-correct to next available date
+        setTimeout(() => {
+          const nextAvailable = getNextAvailableDate(new Date(selectedEndDate));
+          endDate.value = nextAvailable;
+          endDate.dispatchEvent(new Event('change'));
+        }, 2000);
+        return;
+      }
+      
+      // Ensure end date is after start date
+      if (startDate.value && endDate.value <= startDate.value) {
+        endDate.classList.remove('date-valid');
+        endDate.classList.add('date-invalid');
+        endDateHelp.className = 'text-danger-custom';
+        endDateHelp.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>Return date must be after pickup date.';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const selected = new Date(selectedEndDate);
+      selected.setHours(0, 0, 0, 0);
+      
+      // Check if date is in the past (before today)
+      if (selected < today) {
+        endDate.classList.remove('date-valid');
+        endDate.classList.add('date-invalid');
+        endDateHelp.className = 'text-danger-custom';
+        endDateHelp.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>Cannot select a date in the past.';
+        
+        // Auto-correct to minimum valid date
+        setTimeout(() => {
+          const dayAfter = new Date(startDate.value || today);
+          dayAfter.setDate(dayAfter.getDate() + 1);
+          const nextAvailable = getNextAvailableDate(dayAfter);
+          endDate.value = nextAvailable;
+          endDate.dispatchEvent(new Event('change'));
+        }, 2000);
+        return;
+      }
+        
+        // Auto-correct
+        setTimeout(() => {
+          const dayAfter = new Date(startDate.value);
+          dayAfter.setDate(dayAfter.getDate() + 1);
+          const nextAvailable = getNextAvailableDate(dayAfter);
+          endDate.value = nextAvailable;
+          endDate.dispatchEvent(new Event('change'));
+        }, 2000);
+        return;
+      }
+      
+      // Check if the entire range is available
+      validateDateRange();
+      calculatePrice();
+    });
+    
+    // Trigger initial validation
+    if (startDate.value) {
+      startDate.dispatchEvent(new Event('change'));
+    }
+  }
+  
+  function validateDateRange() {
+    if (!startDate.value || !endDate.value) {
+      return;
+    }
+    
+    const rangeAvailable = isRangeAvailable(startDate.value, endDate.value);
+    
+    if (!rangeAvailable) {
+      endDate.classList.remove('date-valid');
+      endDate.classList.add('date-invalid');
+      endDateHelp.className = 'text-danger-custom';
+      endDateHelp.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>One or more dates in this range are unavailable.';
+      
+      // Find next available end date
+      setTimeout(() => {
+        let testEnd = new Date(startDate.value);
+        testEnd.setDate(testEnd.getDate() + 1);
+        
+        for (let i = 0; i < 365; i++) {
+          const testEndStr = testEnd.toISOString().split('T')[0];
+          if (isRangeAvailable(startDate.value, testEndStr)) {
+            endDate.value = testEndStr;
+            endDate.dispatchEvent(new Event('change'));
+            break;
+          }
+          testEnd.setDate(testEnd.getDate() + 1);
+        }
+      }, 2000);
+    } else {
+      endDate.classList.remove('date-invalid');
+      endDate.classList.add('date-valid');
+      endDateHelp.className = 'text-success-custom';
+      endDateHelp.innerHTML = '<i class="fas fa-check-circle me-1"></i>Date range available!';
+    }
+  }
+  
+  function calculatePrice() {
+    if (startDate.value && endDate.value) {
+      const start = new Date(startDate.value);
+      const end = new Date(endDate.value);
+      
+      if (end > start) {
+        const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+        const total = days * pricePerDay;
+        
+        totalPriceDiv.innerHTML = `
+          <div class="text-center">
+            <h4 class="text-primary mb-1">BHD ${total.toFixed(2)}</h4>
+            <small class="text-muted">${days} day${days > 1 ? 's' : ''} × BHD ${pricePerDay}/day</small>
+          </div>
+        `;
+      } else {
+        totalPriceDiv.innerHTML = '<strong class="text-danger">Return date must be after pickup date</strong>';
+      }
+    }
+  }
+  
+  // Input validation for license and phone
+  const driverLicenseInput = document.getElementById('driverLicense');
+  const contactPhoneInput = document.getElementById('contactPhone');
+  
+  function validateDigitsAndSpaces(input, fieldName) {
+    input.addEventListener('input', function(e) {
+      const value = e.target.value;
+      const regex = /^[0-9\s]*$/;
+      
+      if (!regex.test(value)) {
+        e.target.classList.add('is-invalid');
+        let feedback = e.target.nextElementSibling;
+        if (!feedback || !feedback.classList.contains('invalid-feedback')) {
+          feedback = document.createElement('div');
+          feedback.className = 'invalid-feedback';
+          e.target.parentNode.appendChild(feedback);
+        }
+        feedback.textContent = `${fieldName} must contain only digits and spaces`;
+        feedback.style.display = 'block';
+        
+        // Remove invalid characters
+        e.target.value = value.replace(/[^0-9\s]/g, '');
+      } else {
+        e.target.classList.remove('is-invalid');
+        const feedback = e.target.nextElementSibling;
+        if (feedback && feedback.classList.contains('invalid-feedback')) {
+          feedback.style.display = 'none';
+        }
+      }
+    });
+  }
+  
+  validateDigitsAndSpaces(driverLicenseInput, 'Driver License Number');
+  validateDigitsAndSpaces(contactPhoneInput, 'Contact Phone');
+  
+  // Form submission validation
+  document.querySelector('form').addEventListener('submit', function(e) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (!startDate.value || !endDate.value) {
+      e.preventDefault();
+      alert('Please select both pickup and return dates.');
+      return false;
+    }
+    
+    // Check for past dates
+    const start = new Date(startDate.value);
+    const end = new Date(endDate.value);
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+    
+    if (start < today) {
+      e.preventDefault();
+      alert('Pickup date cannot be in the past.');
+      return false;
+    }
+    
+    if (end < today) {
+      e.preventDefault();
+      alert('Return date cannot be in the past.');
+      return false;
+    }
+    
+    if (endDate.value <= startDate.value) {
+      e.preventDefault();
+      alert('Return date must be after pickup date.');
+      return false;
+    }
+    
+    if (isDateUnavailable(startDate.value)) {
+      e.preventDefault();
+      alert('Pickup date is not available. Please select another date.');
+      return false;
+    }
+    
+    if (isDateUnavailable(endDate.value)) {
+      e.preventDefault();
+      alert('Return date is not available. Please select another date.');
+      return false;
+    }
+    
+    if (!isRangeAvailable(startDate.value, endDate.value)) {
+      e.preventDefault();
+      alert('One or more dates in the selected range are not available. Please choose different dates.');
+      return false;
+    }
+    
+    // Validate license and phone contain only digits and spaces
+    const licenseValue = driverLicenseInput.value.trim();
+    const phoneValue = contactPhoneInput.value.trim();
+    const regex = /^[0-9\s]+$/;
+    
+    if (!regex.test(licenseValue)) {
+      e.preventDefault();
+      alert('Driver License Number must contain only digits and spaces.');
+      driverLicenseInput.focus();
+      return false;
+    }
+    
+    if (!regex.test(phoneValue)) {
+      e.preventDefault();
+      alert('Contact Phone must contain only digits and spaces.');
+      contactPhoneInput.focus(
+    
+    if (endDate.value <= startDate.value) {
+      e.preventDefault();
+      alert('Return date must be after pickup date.');
+      return false;
+    }
+    
+    if (isDateUnavailable(startDate.value)) {
+      e.preventDefault();
+      alert('Pickup date is not available. Please select another date.');
+      return false;
+    }
+    
+    if (isDateUnavailable(endDate.value)) {
+      e.preventDefault();
+      alert('Return date is not available. Please select another date.');
+      return false;
+    }
+    
+    if (!isRangeAvailable(startDate.value, endDate.value)) {
+      e.preventDefault();
+      alert('One or more dates in the selected range are not available. Please choose different dates.');
+      return false;
+    }
+  });
+});
+</script>

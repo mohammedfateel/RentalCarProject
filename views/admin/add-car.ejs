@@ -1,0 +1,256 @@
+<% layout('layouts/main') %>
+
+<style>
+  .form-section {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .form-section h5 {
+    color: #495057;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .form-control, .form-select {
+    border: 2px solid #ced4da;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+</style>
+
+<div class="container my-5">
+  <h1 class="mb-4"><i class="fas fa-car-plus me-2"></i>Add New Car</h1>
+
+  <form action="/admin/cars" method="POST" enctype="multipart/form-data" id="addCarForm">
+    <!-- Basic Information -->
+    <div class="form-section">
+      <h5><i class="fas fa-info-circle me-2"></i>Basic Information</h5>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="make" class="form-label fw-bold">Make *</label>
+          <input type="text" class="form-control" id="make" name="make" 
+                 value="<%= typeof formData !== 'undefined' ? formData.make : '' %>" 
+                 placeholder="e.g., Toyota, Honda, Ford" required>
+        </div>
+        
+        <div class="col-md-6 mb-3">
+          <label for="model" class="form-label fw-bold">Model *</label>
+          <input type="text" class="form-control" id="model" name="model" 
+                 value="<%= typeof formData !== 'undefined' ? formData.model : '' %>" 
+                 placeholder="e.g., Camry, Accord, Mustang" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="year" class="form-label fw-bold">Year *</label>
+          <input type="number" class="form-control" id="year" name="year" 
+                 value="<%= typeof formData !== 'undefined' ? formData.year : new Date().getFullYear() %>" 
+                 min="2000" max="<%= new Date().getFullYear() + 1 %>" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="category" class="form-label fw-bold">Category *</label>
+          <select class="form-select" id="category" name="category" required>
+            <option value="">Select Category</option>
+            <option value="Economy">Economy</option>
+            <option value="Compact">Compact</option>
+            <option value="Mid-size">Mid-size</option>
+            <option value="Full-size">Full-size</option>
+            <option value="Premium">Premium</option>
+            <option value="Luxury">Luxury</option>
+            <option value="SUV">SUV</option>
+            <option value="Van">Van</option>
+          </select>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="pricePerDay" class="form-label fw-bold">Price Per Day (BHD) *</label>
+          <input type="number" class="form-control" id="pricePerDay" name="pricePerDay" 
+                 value="<%= typeof formData !== 'undefined' ? formData.pricePerDay : '25' %>" 
+                 step="0.01" min="0" placeholder="25.00" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specifications -->
+    <div class="form-section">
+      <h5><i class="fas fa-cogs me-2"></i>Specifications</h5>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="seats" class="form-label fw-bold">Seats *</label>
+          <input type="number" class="form-control" id="seats" name="seats" 
+                 value="<%= typeof formData !== 'undefined' ? formData.seats : '5' %>" 
+                 min="2" max="12" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="doors" class="form-label fw-bold">Doors *</label>
+          <input type="number" class="form-control" id="doors" name="doors" 
+                 value="<%= typeof formData !== 'undefined' ? formData.doors : '4' %>" 
+                 min="2" max="5" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="transmission" class="form-label fw-bold">Transmission *</label>
+          <select class="form-select" id="transmission" name="transmission" required>
+            <option value="">Select Transmission</option>
+            <option value="Automatic" selected>Automatic</option>
+            <option value="Manual">Manual</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="fuelType" class="form-label fw-bold">Fuel Type *</label>
+          <select class="form-select" id="fuelType" name="fuelType" required>
+            <option value="">Select Fuel Type</option>
+            <option value="Petrol" selected>Petrol</option>
+            <option value="Diesel">Diesel</option>
+            <option value="Electric">Electric</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+        
+        <div class="col-md-6 mb-3">
+          <label for="color" class="form-label fw-bold">Color *</label>
+          <input type="text" class="form-control" id="color" name="color" 
+                 value="<%= typeof formData !== 'undefined' ? formData.color : 'White' %>" 
+                 placeholder="e.g., White, Black, Silver" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle Details -->
+    <div class="form-section">
+      <h5><i class="fas fa-id-card me-2"></i>Vehicle Details</h5>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="licensePlate" class="form-label fw-bold">License Plate *</label>
+          <input type="text" class="form-control" id="licensePlate" name="licensePlate" 
+                 value="<%= typeof formData !== 'undefined' ? formData.licensePlate : '' %>" 
+                 placeholder="e.g., 12345" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="mileage" class="form-label fw-bold">Mileage (km) *</label>
+          <input type="number" class="form-control" id="mileage" name="mileage" 
+                 value="<%= typeof formData !== 'undefined' ? formData.mileage : '0' %>" 
+                 min="0" step="1" placeholder="0" required>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+          <label for="location" class="form-label fw-bold">Location *</label>
+          <input type="text" class="form-control" id="location" name="location" 
+                 value="<%= typeof formData !== 'undefined' ? formData.location : 'Manama' %>" 
+                 placeholder="e.g., Manama, Riffa, Muharraq" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <div class="form-section">
+      <h5><i class="fas fa-images me-2"></i>Images</h5>
+      <div class="mb-3">
+        <label for="images" class="form-label fw-bold">Car Images *</label>
+        <input type="file" class="form-control" id="images" name="images" 
+               accept="image/*" multiple required>
+        <small class="form-text text-muted">Select up to 5 images (Max 5MB each)</small>
+      </div>
+      
+      <!-- Image Preview -->
+      <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+        <label class="form-label fw-bold">Image Preview:</label>
+        <div id="imagePreview" class="d-flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Additional Information -->
+    <div class="form-section">
+      <h5><i class="fas fa-file-alt me-2"></i>Additional Information</h5>
+      <div class="mb-3">
+        <label for="description" class="form-label fw-bold">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="3" 
+                  placeholder="Enter a detailed description of the car..."><%= typeof formData !== 'undefined' ? formData.description : '' %></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="features" class="form-label fw-bold">Features (comma-separated)</label>
+        <input type="text" class="form-control" id="features" name="features" 
+               value="<%= typeof formData !== 'undefined' ? formData.features : 'Air Conditioning, Power Windows, Cruise Control' %>" 
+               placeholder="GPS, Bluetooth, Backup Camera, etc.">
+        <small class="form-text text-muted">Enter features separated by commas</small>
+      </div>
+
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="isAvailable" name="isAvailable" checked>
+        <label class="form-check-label fw-bold" for="isAvailable">Available for Rent</label>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Add Car</button>
+      <a href="/admin/cars" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Image preview functionality
+  document.getElementById('images').addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    const preview = document.getElementById('imagePreview');
+    
+    if (files.length > 0) {
+      previewContainer.style.display = 'block';
+      preview.innerHTML = '';
+      
+      // Show file count if multiple
+      if (files.length > 1) {
+        const countBadge = document.createElement('div');
+        countBadge.className = 'alert alert-info mb-3';
+        countBadge.innerHTML = `<i class="fas fa-images me-2"></i><strong>${files.length} images</strong> selected`;
+        preview.appendChild(countBadge);
+      }
+      
+      files.forEach((file, index) => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          
+          reader.onload = function(e) {
+            const div = document.createElement('div');
+            div.className = 'position-relative';
+            div.style.width = '150px';
+            
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'img-thumbnail';
+            img.style.width = '150px';
+            img.style.height = '150px';
+            img.style.objectFit = 'cover';
+            
+            // Add image number badge
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-primary position-absolute top-0 start-0 m-2';
+            badge.textContent = index + 1;
+            
+            div.appendChild(img);
+            div.appendChild(badge);
+            preview.appendChild(div);
+          };
+          
+          reader.readAsDataURL(file);
+        }
+      });
+    } else {
+      previewContainer.style.display = 'none';
+    }
+  });
+</script>

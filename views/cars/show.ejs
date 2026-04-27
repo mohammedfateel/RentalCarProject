@@ -1,0 +1,241 @@
+<% layout('layouts/main') %>
+
+<style>
+  .carousel-indicators {
+    position: relative;
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+  .carousel-indicators [data-bs-target] {
+    width: 80px;
+    height: 60px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    opacity: 0.5;
+    cursor: pointer;
+    background-size: cover;
+    background-position: center;
+    text-indent: 0;
+    transition: all 0.3s ease;
+  }
+  .carousel-indicators [data-bs-target].active {
+    opacity: 1;
+    border-color: #0d6efd;
+  }
+  .carousel-indicators [data-bs-target]:hover {
+    opacity: 0.8;
+  }
+  .carousel-control-prev,
+  .carousel-control-next {
+    width: 50px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    height: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .carousel-control-prev {
+    left: 10px;
+  }
+  .carousel-control-next {
+    right: 10px;
+  }
+  .carousel-control-prev:hover,
+  .carousel-control-next:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+  .image-counter {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 10;
+  }
+</style>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Car Images -->
+      <div class="card mb-4">
+        <div id="carCarousel" class="carousel slide" data-bs-ride="carousel">
+          <% if (car.images && car.images.length > 1) { %>
+            <!-- Image Counter -->
+            <div class="image-counter">
+              <i class="fas fa-images me-2"></i>
+              <span id="currentImage">1</span> / <%= car.images.length %>
+            </div>
+          <% } %>
+          
+          <div class="carousel-inner">
+            <% if (car.images && car.images.length > 0) { %>
+              <% car.images.forEach((image, index) => { %>
+                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                  <img src="<%= image %>" class="d-block w-100" alt="<%= car.displayName %>" style="height: 400px; object-fit: cover;">
+                </div>
+              <% }) %>
+            <% } else { %>
+              <div class="carousel-item active">
+                <img src="/images/placeholder-car.svg" class="d-block w-100" alt="<%= car.displayName %>" style="height: 400px; object-fit: cover;">
+              </div>
+            <% } %>
+          </div>
+          
+          <% if (car.images && car.images.length > 1) { %>
+            <!-- Carousel Controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#carCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon"></span>
+            </button>
+            
+            <!-- Thumbnail Indicators -->
+            <div class="carousel-indicators">
+              <% car.images.forEach((image, index) => { %>
+                <button type="button" 
+                        data-bs-target="#carCarousel" 
+                        data-bs-slide-to="<%= index %>" 
+                        class="<%= index === 0 ? 'active' : '' %>"
+                        style="background-image: url('<%= image %>')"
+                        aria-label="Slide <%= index + 1 %>"></button>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+      
+      <!-- Car Details -->
+      <div class="card">
+        <div class="card-body">
+          <h1 class="card-title"><%= car.displayName %></h1>
+          <p class="text-muted mb-3">
+            <span class="badge bg-primary fs-6"><%= car.category %></span>
+            <span class="badge bg-success fs-6 ms-2">
+              <i class="fas fa-check-circle me-1"></i>Available
+            </span>
+          </p>
+          
+          <% if (car.description) { %>
+            <p class="card-text"><%= car.description %></p>
+          <% } %>
+          
+          <!-- Specifications -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h5>Specifications</h5>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-users text-primary me-2"></i><strong>Seats:</strong> <%= car.seats %></li>
+                <li><i class="fas fa-door-closed text-primary me-2"></i><strong>Doors:</strong> <%= car.doors %></li>
+                <li><i class="fas fa-cog text-primary me-2"></i><strong>Transmission:</strong> <%= car.transmission %></li>
+                <li><i class="fas fa-gas-pump text-primary me-2"></i><strong>Fuel Type:</strong> <%= car.fuelType %></li>
+                <li><i class="fas fa-tachometer-alt text-primary me-2"></i><strong>Mileage:</strong> <%= car.mileage.toLocaleString() %> miles</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h5>Details</h5>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-palette text-primary me-2"></i><strong>Color:</strong> <%= car.color %></li>
+                <li><i class="fas fa-id-card text-primary me-2"></i><strong>License Plate:</strong> <%= car.licensePlate %></li>
+                <li><i class="fas fa-map-marker-alt text-primary me-2"></i><strong>Location:</strong> <%= car.location %></li>
+                <li><i class="fas fa-shield-alt text-primary me-2"></i><strong>Insurance:</strong> 
+                  <%= car.insuranceIncluded ? 'Included' : 'Not Included' %>
+                </li>
+              </ul>
+            </div>
+          </div>
+          
+          <!-- Features -->
+          <% if (car.features && car.features.length > 0) { %>
+            <div class="mb-4">
+              <h5>Features</h5>
+              <div class="features-list">
+                <% car.features.forEach(feature => { %>
+                  <span class="badge bg-light text-dark me-2 mb-2">
+                    <i class="fas fa-check text-success me-1"></i><%= feature %>
+                  </span>
+                <% }) %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Booking Sidebar -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="text-center mb-4">
+            <h3 class="text-primary mb-1">BHD <%= car.pricePerDay %></h3>
+            <small class="text-muted">per day</small>
+          </div>
+          
+          <% if (user) { %>
+            <a href="/cars/<%= car._id %>/book" class="btn btn-primary btn-lg w-100 mb-3">
+              <i class="fas fa-calendar-check me-2"></i>Book Now
+            </a>
+          <% } else { %>
+            <div class="text-center mb-3">
+              <p class="text-muted">Please login to book this car</p>
+              <a href="/auth/login" class="btn btn-primary btn-lg w-100">
+                <i class="fas fa-sign-in-alt me-2"></i>Login to Book
+              </a>
+            </div>
+          <% } %>
+          
+          <hr>
+          
+          <div class="rental-info">
+            <h6>Rental Information</h6>
+            <ul class="list-unstyled small">
+              <li><i class="fas fa-info-circle text-primary me-2"></i>Minimum age: 21 years</li>
+              <li><i class="fas fa-id-card text-primary me-2"></i>Valid driver's license required</li>
+              <li><i class="fas fa-credit-card text-primary me-2"></i>Credit card required for deposit</li>
+              <li><i class="fas fa-clock text-primary me-2"></i>24/7 roadside assistance included</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Similar Cars -->
+      <div class="card mt-4">
+        <div class="card-body">
+          <h6>Need Help?</h6>
+          <p class="small text-muted">Our customer service team is here to help you find the perfect car for your needs.</p>
+          <a href="/contact" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-phone me-1"></i>Contact Us
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Back Button -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <a href="/cars" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Cars
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Update image counter when carousel slides
+  <% if (car.images && car.images.length > 1) { %>
+    const carCarousel = document.getElementById('carCarousel');
+    const currentImageSpan = document.getElementById('currentImage');
+    
+    if (carCarousel && currentImageSpan) {
+      carCarousel.addEventListener('slid.bs.carousel', function (e) {
+        const activeIndex = Array.from(e.target.querySelectorAll('.carousel-item')).indexOf(e.relatedTarget);
+        currentImageSpan.textContent = activeIndex + 1;
+      });
+    }
+  <% } %>
+</script>

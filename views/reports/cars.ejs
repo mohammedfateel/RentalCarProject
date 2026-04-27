@@ -1,0 +1,244 @@
+<% layout('layouts/main') %>
+
+<style>
+  .metric-card {
+    border-left: 4px solid;
+    transition: transform 0.2s;
+  }
+  .metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  .performance-excellent { color: #28a745; }
+  .performance-good { color: #17a2b8; }
+  .performance-fair { color: #ffc107; }
+  .performance-poor { color: #dc3545; }
+  @media print {
+    .no-print { display: none; }
+  }
+</style>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                <h1>
+                    <i class="fas fa-chart-line me-2"></i>
+                    Business Performance Report
+                </h1>
+                <div>
+                    <button onclick="window.print()" class="btn btn-success me-2">
+                        <i class="fas fa-print me-1"></i> Print
+                    </button>
+                    <a href="/reports/cars?<%= new URLSearchParams(filters).toString() %>&format=pdf" 
+                       target="_blank" class="btn btn-danger me-2">
+                        <i class="fas fa-file-pdf me-1"></i> Export PDF
+                    </a>
+                    <a href="/reports" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="card mb-4 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Executive Summary
+                    </h5>
+                    <small>Period: <%= summary.startDate %> to <%= summary.endDate %> (<%= summary.periodDays %> days)</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="metric-card card h-100" style="border-left-color: #28a745;">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Total Revenue</h6>
+                                    <h3 class="text-success mb-0">BHD <%= summary.totalRevenue %></h3>
+                                    <small class="text-muted">Avg per Day: BHD <%= summary.avgRevenuePerDay %></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card card h-100" style="border-left-color: #007bff;">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Total Bookings</h6>
+                                    <h3 class="text-primary mb-0"><%= summary.totalBookings %></h3>
+                                    <small class="text-muted">Avg Value: BHD <%= summary.avgBookingValue %></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card card h-100" style="border-left-color: #17a2b8;">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Fleet Utilization</h6>
+                                    <h3 class="text-info mb-0"><%= summary.fleetUtilization %>%</h3>
+                                    <small class="text-muted"><%= summary.activeCars %> of <%= summary.totalFleetSize %> cars active</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card card h-100" style="border-left-color: #ffc107;">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Rental Days</h6>
+                                    <h3 class="text-warning mb-0"><%= summary.totalDaysRented %></h3>
+                                    <small class="text-muted">Avg Utilization: <%= summary.avgUtilization %>%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Form -->
+            <div class="card mb-4 no-print">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>
+                        Filter Reports
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="/reports/cars">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="startMonth" class="form-label">Start Month</label>
+                                <input type="month" class="form-control" id="startMonth" name="startMonth" 
+                                       max="<%= new Date().toISOString().slice(0, 7) %>"
+                                       value="<%= filters.startMonth || '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="endMonth" class="form-label">End Month</label>
+                                <input type="month" class="form-control" id="endMonth" name="endMonth" 
+                                       max="<%= new Date().toISOString().slice(0, 7) %>"
+                                       value="<%= filters.endMonth || '' %>">
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-1"></i>
+                                    Apply Filters
+                                </button>
+                                <a href="/reports/cars" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>
+                                    Clear
+                                </a>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-3">
+                                <label for="carMake" class="form-label">Car Make</label>
+                                <input type="text" class="form-control" id="carMake" name="carMake" 
+                                       placeholder="e.g., Toyota" value="<%= filters.carMake || '' %>">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="carModel" class="form-label">Car Model</label>
+                                <input type="text" class="form-control" id="carModel" name="carModel" 
+                                       placeholder="e.g., Corolla" value="<%= filters.carModel || '' %>">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Detailed Car Performance -->
+            <% if (reports && reports.length > 0) { %>
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-table me-2"></i>
+                            Detailed Car Performance (<%= reports.length %> vehicles)
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Vehicle</th>
+                                        <th>Category</th>
+                                        <th>Times Booked</th>
+                                        <th>Total Revenue</th>
+                                        <th>Days Rented</th>
+                                        <th>Avg Rental Length</th>
+                                        <th>Daily Earnings</th>
+                                        <th>Booking Rate</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% reports.forEach((report, index) => { %>
+                                        <tr>
+                                            <td>
+                                                <strong><%= report._id.make %> <%= report._id.model %></strong>
+                                                <br><small class="text-muted"><%= report._id.year %></small>
+                                            </td>
+                                            <td><span class="badge bg-secondary"><%= report._id.category %></span></td>
+                                            <td>
+                                                <strong><%= report.totalBookings %></strong>
+                                                <br><small class="text-success"><%= report.completedBookings %> completed</small>
+                                                <% if (report.cancelledBookings > 0) { %>
+                                                    <br><small class="text-danger"><%= report.cancelledBookings %> cancelled</small>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">BHD <%= report.totalRevenue.toFixed(2) %></strong>
+                                            </td>
+                                            <td><strong><%= report.totalDays %></strong> days</td>
+                                            <td>
+                                                <strong class="text-primary"><%= report.avgRentalDays.toFixed(1) %></strong> days
+                                                <br><small class="text-muted">per booking</small>
+                                            </td>
+                                            <td>
+                                                <strong class="text-info">BHD <%= report.revenuePerDay %></strong>
+                                                <br><small class="text-muted">per day</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress" style="height: 25px;">
+                                                    <div class="progress-bar <%= parseFloat(report.utilizationRate) > 70 ? 'bg-success' : parseFloat(report.utilizationRate) > 50 ? 'bg-info' : parseFloat(report.utilizationRate) > 30 ? 'bg-warning' : 'bg-danger' %>" 
+                                                         role="progressbar" 
+                                                         style="width: <%= report.utilizationRate %>%"
+                                                         aria-valuenow="<%= report.utilizationRate %>" 
+                                                         aria-valuemin="0" 
+                                                         aria-valuemax="100">
+                                                        <%= report.utilizationRate %>%
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted">Booked <%= report.utilizationRate %>% of period</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge performance-<%= report.performance.toLowerCase() %> bg-opacity-10 text-<%= report.performance.toLowerCase() === 'excellent' ? 'success' : report.performance.toLowerCase() === 'good' ? 'info' : report.performance.toLowerCase() === 'fair' ? 'warning' : 'danger' %>">
+                                                    <%= report.performance %>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <th colspan="2">TOTALS / AVERAGES</th>
+                                        <th><%= summary.totalBookings %></th>
+                                        <th class="text-success">BHD <%= summary.totalRevenue %></th>
+                                        <th><%= summary.totalDaysRented %> days</th>
+                                        <th><%= (summary.totalDaysRented / summary.totalBookings).toFixed(1) %> days</th>
+                                        <th>BHD <%= summary.avgRevenuePerDay %></th>
+                                        <th><%= summary.avgUtilization %>%</th>
+                                        <th>-</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+                        <h4>No Data Available</h4>
+                        <p class="text-muted">No rental activity found for the selected period and filters.</p>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>

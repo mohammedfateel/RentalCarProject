@@ -1,0 +1,107 @@
+<% layout('layouts/main') %>
+
+<div class="container my-5">
+  <h1 class="mb-4">Admin Dashboard</h1>
+  
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="card text-white bg-primary">
+        <div class="card-body">
+          <h5 class="card-title">Total Cars</h5>
+          <p class="card-text display-4"><%= stats.totalCars %></p>
+          <small><%= stats.availableCars %> available</small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+      <div class="card text-white bg-success">
+        <div class="card-body">
+          <h5 class="card-title">Total Bookings</h5>
+          <p class="card-text display-4"><%= stats.totalBookings %></p>
+          <small><%= stats.activeBookings %> active</small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+      <div class="card text-white bg-info">
+        <div class="card-body">
+          <h5 class="card-title">Total Users</h5>
+          <p class="card-text display-4"><%= stats.totalUsers %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h3 class="mb-3">Quick Actions</h3>
+      <div class="btn-group" role="group">
+        <a href="/admin/cars/add" class="btn btn-primary">Add New Car</a>
+        <a href="/admin/cars" class="btn btn-outline-primary">Manage Cars</a>
+        <a href="/admin/bookings" class="btn btn-outline-primary">Manage Bookings</a>
+        <a href="/reports" class="btn btn-outline-primary">View Reports</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings -->
+  <div class="row">
+    <div class="col-12">
+      <h3 class="mb-3">Recent Bookings</h3>
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Car</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Status</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentBookings.length > 0) { %>
+              <% recentBookings.forEach(booking => { %>
+                <tr>
+                  <td><%= booking._id.toString().slice(-6) %></td>
+                  <td>
+                    <% if (booking.user) { %>
+                      <%= booking.user.firstName %> <%= booking.user.lastName %>
+                    <% } else { %>
+                      N/A
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (booking.car) { %>
+                      <%= booking.car.make %> <%= booking.car.model %> (<%= booking.car.year %>)
+                    <% } else { %>
+                      N/A
+                    <% } %>
+                  </td>
+                  <td><%= new Date(booking.startDate).toLocaleDateString() %></td>
+                  <td><%= new Date(booking.endDate).toLocaleDateString() %></td>
+                  <td>
+                    <span class="badge bg-<%= booking.status === 'active' ? 'success' : booking.status === 'completed' ? 'secondary' : 'warning' %>">
+                      <%= booking.status %>
+                    </span>
+                  </td>
+                  <td>$<%= booking.totalAmount ? booking.totalAmount.toFixed(2) : '0.00' %></td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="7" class="text-center">No recent bookings found.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

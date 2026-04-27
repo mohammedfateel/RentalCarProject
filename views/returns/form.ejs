@@ -1,0 +1,136 @@
+<% layout('layouts/main') %>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-undo me-2"></i>
+                        Return Car
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Booking Information -->
+                    <div class="alert alert-info">
+                        <h5>Booking Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Car:</strong> <%= booking.car.make %> <%= booking.car.model %> (<%= booking.car.year %>)<br>
+                                <strong>Rental Period:</strong> <%= new Date(booking.startDate).toLocaleDateString() %> - <%= new Date(booking.endDate).toLocaleDateString() %><br>
+                                <strong>Total Days:</strong> <%= booking.totalDays %> days
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Customer:</strong> <%= booking.user.firstName %> <%= booking.user.lastName %><br>
+                                <strong>Original Amount:</strong> BHD <%= booking.totalAmount.toFixed(2) %><br>
+                                <strong>Status:</strong> <%= booking.status %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Return Form -->
+                    <form action="/returns/return/<%= booking._id %>" method="POST">
+                        <div class="row g-3">
+                            <!-- Current Mileage -->
+                            <div class="col-md-6">
+                                <label for="mileage" class="form-label">Current Mileage *</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="mileage" name="mileage" required min="<%= booking.car.mileage || 0 %>">
+                                    <span class="input-group-text">km</span>
+                                </div>
+                                <small class="text-muted">Original mileage: <%= booking.car.mileage || 'Not specified' %> km</small>
+                            </div>
+
+                            <!-- Fuel Level -->
+                            <div class="col-md-6">
+                                <label for="fuelLevel" class="form-label">Fuel Level *</label>
+                                <div class="input-group">
+                                    <select class="form-select" id="fuelLevel" name="fuelLevel" required>
+                                        <option value="">Select fuel level</option>
+                                        <option value="100">Full Tank (100%)</option>
+                                        <option value="75">3/4 Tank (75%)</option>
+                                        <option value="50">Half Tank (50%)</option>
+                                        <option value="25">1/4 Tank (25%)</option>
+                                        <option value="0">Empty (0%)</option>
+                                    </select>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <small class="text-muted">Fuel charge may apply if below 25%</small>
+                            </div>
+
+                            <!-- Vehicle Condition -->
+                            <div class="col-md-6">
+                                <label for="condition" class="form-label">Vehicle Condition *</label>
+                                <select class="form-select" id="condition" name="condition" required>
+                                    <option value="">Select condition</option>
+                                    <option value="excellent">Excellent - Like new</option>
+                                    <option value="good">Good - Minor wear</option>
+                                    <option value="fair">Fair - Noticeable wear</option>
+                                    <option value="poor">Poor - Significant wear</option>
+                                </select>
+                            </div>
+
+                            <!-- Damage Assessment -->
+                            <div class="col-md-6">
+                                <label for="damage" class="form-label">Damage Assessment *</label>
+                                <select class="form-select" id="damage" name="damage" required>
+                                    <option value="">Select damage level</option>
+                                    <option value="none">No Damage</option>
+                                    <option value="minor">Minor Damage (BHD 50)</option>
+                                    <option value="major">Major Damage (BHD 200)</option>
+                                    <option value="severe">Severe Damage (BHD 500)</option>
+                                </select>
+                            </div>
+
+                            <!-- Additional Notes -->
+                            <div class="col-12">
+                                <label for="notes" class="form-label">Additional Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="4" placeholder="Any additional comments about the vehicle condition, damage details, or other observations..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Fee Information -->
+                        <div class="alert alert-warning mt-4">
+                            <h6><i class="fas fa-info-circle me-2"></i>Additional Fee Information:</h6>
+                            <ul class="mb-0">
+                                <li><strong>Late Return:</strong> 150% of daily rate per day</li>
+                                <li><strong>Fuel Charge:</strong> BHD 20 if returned with less than 25% fuel</li>
+                                <li><strong>Damage Fees:</strong> Minor (BHD 50), Major (BHD 200), Severe (BHD 500)</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="/bookings" class="btn btn-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check me-1"></i>
+                                Process Return
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate potential charges
+document.addEventListener('DOMContentLoaded', function() {
+    const endDate = new Date('<%= booking.endDate %>');
+    const today = new Date();
+    
+    if (today > endDate) {
+        const lateDays = Math.ceil((today - endDate) / (1000 * 60 * 60 * 24));
+        const dailyRate = <%= booking.pricePerDay || 0 %>;
+        const lateFee = lateDays * (dailyRate * 1.5);
+        
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger mt-3';
+        alert.innerHTML = `
+            <strong>Late Return Warning:</strong> This car is ${lateDays} day(s) overdue. 
+            Additional late fee: BHD ${lateFee.toFixed(2)}
+        `;
+        document.querySelector('.card-body').insertBefore(alert, document.querySelector('form'));
+    }
+});
+</script>

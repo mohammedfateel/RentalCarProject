@@ -1,0 +1,257 @@
+<% layout('layouts/main') %>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+          <i class="fas fa-file-invoice me-2"></i>Booking Details
+        </h1>
+        <span class="badge bg-<%= booking.status === 'confirmed' ? 'success' : booking.status === 'pending' ? 'warning' : booking.status === 'active' ? 'info' : booking.status === 'completed' ? 'secondary' : 'danger' %> fs-5">
+          <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Booking Information -->
+    <div class="col-lg-8">
+      <!-- Car Details -->
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-car me-2"></i>Car Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <img src="<%= booking.car.images && booking.car.images[0] ? booking.car.images[0] : '/images/placeholder-car.svg' %>" 
+                   class="img-fluid rounded" alt="<%= booking.car.make %> <%= booking.car.model %>">
+            </div>
+            <div class="col-md-8">
+              <h4><%= booking.car.make %> <%= booking.car.model %> <%= booking.car.year %></h4>
+              <p class="text-muted mb-3">
+                <span class="badge bg-secondary"><%= booking.car.category %></span>
+              </p>
+              <div class="row">
+                <div class="col-6">
+                  <p class="mb-2"><i class="fas fa-users text-primary me-2"></i><strong>Seats:</strong> <%= booking.car.seats %></p>
+                  <p class="mb-2"><i class="fas fa-cog text-primary me-2"></i><strong>Transmission:</strong> <%= booking.car.transmission %></p>
+                  <p class="mb-2"><i class="fas fa-gas-pump text-primary me-2"></i><strong>Fuel:</strong> <%= booking.car.fuelType %></p>
+                </div>
+                <div class="col-6">
+                  <p class="mb-2"><i class="fas fa-palette text-primary me-2"></i><strong>Color:</strong> <%= booking.car.color %></p>
+                  <p class="mb-2"><i class="fas fa-id-card text-primary me-2"></i><strong>Plate:</strong> <%= booking.car.licensePlate %></p>
+                  <p class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i><strong>Location:</strong> <%= booking.car.location %></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rental Details -->
+      <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Rental Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p class="mb-2">
+                <i class="fas fa-calendar-check text-primary me-2"></i>
+                <strong>Pickup Date:</strong><br>
+                <span class="ms-4"><%= new Date(booking.startDate).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' }) %></span>
+              </p>
+              <p class="mb-2">
+                <i class="fas fa-calendar-times text-primary me-2"></i>
+                <strong>Return Date:</strong><br>
+                <span class="ms-4"><%= new Date(booking.endDate).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' }) %></span>
+              </p>
+              <p class="mb-2">
+                <i class="fas fa-clock text-primary me-2"></i>
+                <strong>Duration:</strong> <%= booking.totalDays %> day<%= booking.totalDays > 1 ? 's' : '' %>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-2">
+                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                <strong>Pickup Location:</strong><br>
+                <span class="ms-4"><%= booking.pickupLocation %></span>
+              </p>
+              <p class="mb-2">
+                <i class="fas fa-map-marker text-primary me-2"></i>
+                <strong>Drop-off Location:</strong><br>
+                <span class="ms-4"><%= booking.dropoffLocation %></span>
+              </p>
+              <p class="mb-2">
+                <i class="fas fa-tag text-primary me-2"></i>
+                <strong>Rental Type:</strong> <%= booking.rentalType.charAt(0).toUpperCase() + booking.rentalType.slice(1) %>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Information -->
+      <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p class="mb-2">
+                <i class="fas fa-user text-primary me-2"></i>
+                <strong>Name:</strong> <%= booking.user.firstName %> <%= booking.user.lastName %>
+              </p>
+              <p class="mb-2">
+                <i class="fas fa-envelope text-primary me-2"></i>
+                <strong>Email:</strong> <%= booking.user.email %>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-2">
+                <i class="fas fa-phone text-primary me-2"></i>
+                <strong>Contact Phone:</strong> <%= booking.contactPhone %>
+              </p>
+              <p class="mb-2">
+                <i class="fas fa-id-card text-primary me-2"></i>
+                <strong>Driver License:</strong> <%= booking.driverLicense %>
+              </p>
+            </div>
+          </div>
+          <% if (booking.notes) { %>
+            <hr>
+            <p class="mb-0">
+              <i class="fas fa-sticky-note text-primary me-2"></i>
+              <strong>Notes:</strong><br>
+              <span class="ms-4"><%= booking.notes %></span>
+            </p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Additional Services -->
+      <% if (booking.additionalServices && booking.additionalServices.length > 0) { %>
+        <div class="card mb-4">
+          <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Additional Services</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-group list-group-flush">
+              <% booking.additionalServices.forEach(service => { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <%= service.name %>
+                  <span class="badge bg-primary rounded-pill">BHD <%= service.price %></span>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Pricing & Actions Sidebar -->
+    <div class="col-lg-4">
+      <!-- Pricing Summary -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Pricing Summary</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Daily Rate:</span>
+            <strong>BHD <%= booking.pricePerDay %></strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Number of Days:</span>
+            <strong><%= booking.totalDays %></strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal:</span>
+            <strong>BHD <%= (booking.pricePerDay * booking.totalDays).toFixed(2) %></strong>
+          </div>
+          
+          <% if (booking.additionalServices && booking.additionalServices.length > 0) { %>
+            <hr>
+            <h6 class="mb-2">Additional Services:</h6>
+            <% booking.additionalServices.forEach(service => { %>
+              <div class="d-flex justify-content-between mb-1 small">
+                <span><%= service.name %></span>
+                <span>BHD <%= service.price %></span>
+              </div>
+            <% }) %>
+          <% } %>
+          
+          <hr>
+          <div class="d-flex justify-content-between mb-3">
+            <strong>Total Amount:</strong>
+            <strong class="text-success fs-4">BHD <%= booking.totalAmount.toFixed(2) %></strong>
+          </div>
+          
+          <div class="alert alert-<%= booking.paymentStatus === 'paid' ? 'success' : 'warning' %> mb-0">
+            <small>
+              <i class="fas fa-info-circle me-2"></i>
+              Payment Status: <strong><%= booking.paymentStatus.charAt(0).toUpperCase() + booking.paymentStatus.slice(1) %></strong>
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title">Actions</h6>
+          
+          <% if (booking.status === 'pending') { %>
+            <form action="/bookings/<%= booking._id %>/confirm" method="POST">
+              <button type="submit" class="btn btn-success btn-lg w-100 mb-2">
+                <i class="fas fa-check-circle me-2"></i>Confirm Booking
+              </button>
+            </form>
+          <% } %>
+          
+          <% if (booking.status === 'active' || booking.status === 'completed') { %>
+            <a href="/returns/return/<%= booking._id %>" class="btn btn-primary btn-lg w-100 mb-2">
+              <i class="fas fa-undo me-2"></i>Return Vehicle
+            </a>
+          <% } %>
+          
+          <% if (booking.status === 'pending' || booking.status === 'confirmed') { %>
+            <form action="/bookings/<%= booking._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+              <button type="submit" class="btn btn-danger w-100 mb-2">
+                <i class="fas fa-times me-2"></i>Cancel Booking
+              </button>
+            </form>
+          <% } %>
+          
+          <a href="/bookings" class="btn btn-outline-secondary w-100">
+            <i class="fas fa-arrow-left me-2"></i>Back to My Bookings
+          </a>
+        </div>
+      </div>
+
+      <!-- Booking Information -->
+      <div class="card mt-4">
+        <div class="card-body">
+          <h6 class="card-title">Booking Information</h6>
+          <p class="small mb-1">
+            <strong>Booking ID:</strong><br>
+            <%= booking._id %>
+          </p>
+          <p class="small mb-1">
+            <strong>Created:</strong><br>
+            <%= new Date(booking.createdAt).toLocaleString() %>
+          </p>
+          <% if (booking.paymentDate) { %>
+            <p class="small mb-0">
+              <strong>Payment Date:</strong><br>
+              <%= new Date(booking.paymentDate).toLocaleString() %>
+            </p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

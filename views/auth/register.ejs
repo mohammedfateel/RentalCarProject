@@ -1,0 +1,194 @@
+<% layout('layouts/main') %>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow">
+        <div class="card-body p-5">
+          <h2 class="text-center mb-4">
+            <i class="fas fa-user-plus me-2"></i>Register
+          </h2>
+          
+          <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+            <div class="alert alert-danger">
+              <ul class="mb-0">
+                <% errors.forEach(error => { %>
+                  <li><%= error.msg %></li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+          
+          <form action="/auth/register" method="POST">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="firstName" class="form-label">First Name</label>
+                <input type="text" class="form-control" id="firstName" name="firstName" 
+                       value="<%= typeof formData !== 'undefined' ? formData.firstName : '' %>" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="lastName" class="form-label">Last Name</label>
+                <input type="text" class="form-control" id="lastName" name="lastName" 
+                       value="<%= typeof formData !== 'undefined' ? formData.lastName : '' %>" required>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email" 
+                     value="<%= typeof formData !== 'undefined' ? formData.email : '' %>" required>
+            </div>
+            
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" name="password" required>
+              <div class="form-text">Password must be at least 6 characters long.</div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input type="tel" class="form-control" id="phone" name="phone" 
+                     value="<%= typeof formData !== 'undefined' ? formData.phone : '' %>" required>
+            </div>
+            
+            <div class="mb-3">
+              <label for="licenseNumber" class="form-label">Driver's License Number</label>
+              <input type="text" class="form-control" id="licenseNumber" name="licenseNumber" 
+                     value="<%= typeof formData !== 'undefined' ? formData.licenseNumber : '' %>" required>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Date of Birth</label>
+              <div class="row g-2">
+                <div class="col-4">
+                  <select class="form-select" id="dobMonth" name="dobMonth" required>
+                    <option value="">Month</option>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </div>
+                <div class="col-4">
+                  <select class="form-select" id="dobDay" name="dobDay" required>
+                    <option value="">Day</option>
+                  </select>
+                </div>
+                <div class="col-4">
+                  <select class="form-select" id="dobYear" name="dobYear" required>
+                    <option value="">Year</option>
+                  </select>
+                </div>
+              </div>
+              <input type="hidden" id="dateOfBirth" name="dateOfBirth" value="<%= typeof formData !== 'undefined' ? formData.dateOfBirth : '' %>">
+              <div class="form-text">You must be at least 18 years old to register.</div>
+            </div>
+            
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus me-2"></i>Register
+              </button>
+            </div>
+          </form>
+          
+          <script>
+            document.addEventListener('DOMContentLoaded', function() {
+              const dobMonth = document.getElementById('dobMonth');
+              const dobDay = document.getElementById('dobDay');
+              const dobYear = document.getElementById('dobYear');
+              const dateOfBirth = document.getElementById('dateOfBirth');
+              
+              // Populate years (from 1900 to 18 years ago)
+              const currentYear = new Date().getFullYear();
+              const maxYear = currentYear - 18; // Must be at least 18 years old
+              const minYear = 1900;
+              
+              for (let year = maxYear; year >= minYear; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                dobYear.appendChild(option);
+              }
+              
+              // Populate days based on month and year
+              function populateDays() {
+                const month = parseInt(dobMonth.value);
+                const year = parseInt(dobYear.value);
+                const currentDay = dobDay.value;
+                
+                dobDay.innerHTML = '<option value="">Day</option>';
+                
+                if (month) {
+                  let daysInMonth = 31;
+                  if (month === 2) {
+                    // February - check for leap year
+                    daysInMonth = (year && year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 29 : 28;
+                  } else if ([4, 6, 9, 11].includes(month)) {
+                    daysInMonth = 30;
+                  }
+                  
+                  for (let day = 1; day <= daysInMonth; day++) {
+                    const option = document.createElement('option');
+                    const dayStr = day.toString().padStart(2, '0');
+                    option.value = dayStr;
+                    option.textContent = day;
+                    dobDay.appendChild(option);
+                  }
+                  
+                  // Restore previously selected day if valid
+                  if (currentDay && parseInt(currentDay) <= daysInMonth) {
+                    dobDay.value = currentDay;
+                  }
+                }
+              }
+              
+              // Update hidden field when date components change
+              function updateDateOfBirth() {
+                if (dobYear.value && dobMonth.value && dobDay.value) {
+                  dateOfBirth.value = `${dobYear.value}-${dobMonth.value}-${dobDay.value}`;
+                }
+              }
+              
+              dobMonth.addEventListener('change', function() {
+                populateDays();
+                updateDateOfBirth();
+              });
+              
+              dobYear.addEventListener('change', function() {
+                populateDays();
+                updateDateOfBirth();
+              });
+              
+              dobDay.addEventListener('change', updateDateOfBirth);
+              
+              // If there's an existing date value, populate the dropdowns
+              if (dateOfBirth.value) {
+                const parts = dateOfBirth.value.split('-');
+                if (parts.length === 3) {
+                  dobYear.value = parts[0];
+                  dobMonth.value = parts[1];
+                  populateDays();
+                  dobDay.value = parts[2];
+                }
+              }
+            });
+          </script>
+          
+          <hr class="my-4">
+          
+          <div class="text-center">
+            <p class="mb-0">Already have an account? <a href="/auth/login" class="text-decoration-none">Login here</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
